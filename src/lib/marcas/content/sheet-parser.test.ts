@@ -17,6 +17,8 @@ describe('monthFromTabTitle', () => {
     expect(monthFromTabTitle("Nov'26")).toEqual({ year: 2026, month: 11 });
     expect(monthFromTabTitle("Ene'27")).toEqual({ year: 2027, month: 1 });
     expect(monthFromTabTitle('Diciembre 2026')).toEqual({ year: 2026, month: 12 });
+    expect(monthFromTabTitle('NOV_26')).toEqual({ year: 2026, month: 11 });
+    expect(monthFromTabTitle('DIC_2026')).toEqual({ year: 2026, month: 12 });
     expect(monthFromTabTitle('Pilares general')).toBeNull();
     expect(monthFromTabTitle('Sin fecha')).toBeNull();
   });
