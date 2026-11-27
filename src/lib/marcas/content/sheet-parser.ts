@@ -38,12 +38,16 @@ export function nearestYear(month: number, today: Date = new Date()): number {
   return y;
 }
 
-/** "Nov'26", "NOV_26", "nov 2026", "Noviembre 26", "Ag'26", "Nov'", "Dic" → { year, month }; else null. */
+/**
+ * "Nov'26", "NOV_26", "nov 2026", "Noviembre 26", "Ag'26", "Nov'", "Dic",
+ * and the same with the month number in front ("12_DIC'26", "11. Nov")
+ * → { year, month }; else null.
+ */
 export function monthFromTabTitle(
   title: string,
   today: Date = new Date(),
 ): { year: number; month: number } | null {
-  const m = normalize(title).match(/^([A-Z]{2,})[\W_]*(\d{2}|\d{4})?[\W_]*$/);
+  const m = normalize(title).match(/^(?:\d{1,2}[\W_]+)?([A-Z]{2,})[\W_]*(\d{2}|\d{4})?[\W_]*$/);
   if (!m) return null;
   const month = monthFromWord(m[1]);
   if (!month) return null;

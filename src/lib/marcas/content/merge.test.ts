@@ -87,4 +87,61 @@ describe('mergeSheetAndDrive', () => {
     expect(out.find((p) => p.key === 'pulpa')?.formats).toEqual(['historia']);
     expect(out.find((p) => p.key === 'otro')?.formats).toEqual([]);
   });
+
+  it('gives each linkless story row its day\'s stories, leftovers to the last row', () => {
+    const url = 'https://drive.google.com/drive/folders/D';
+    const out = mergeSheetAndDrive({
+      rows: [
+        row({ key: 'h1', date: '2026-12-01', formats: ['historia'] }),
+        row({ key: 'h2', date: '2026-12-01', formats: ['historia'] }),
+        row({ key: 'h3', date: '2026-12-02', formats: ['historia'] }),
+        row({ key: 'h4', date: '2026-12-02', formats: ['historia'] }),
+      ],
+      feedFolders: [],
+      storyDays: [
+        { date: '2026-12-01', media: [media('A'), media('B'), media('C')], folderUrl: url },
+        { date: '2026-12-02', media: [media('D')], folderUrl: url },
+      ],
+    });
+    expect(out.filter((p) => p.key.startsWith('stories:'))).toHaveLength(0);
+    expect(out.find((p) => p.key === 'h1')?.media?.map((m) => m.id)).toEqual(['A']);
+    expect(out.find((p) => p.key === 'h2')?.media?.map((m) => m.id)).toEqual(['B', 'C']);
+    expect(out.find((p) => p.key === 'h3')?.link).toMatchObject({ kind: 'drive-file', id: 'D' });
+    // One story planned on the 2nd is still missing: that row stays without material.
+    expect(out.find((p) => p.key === 'h4')?.link).toBeNull();
+  });
+
+  it('matches numbered feed files to the month\'s feed rows in order', () => {
+    const out = mergeSheetAndDrive({
+      rows: [
+        row({ key: 'r1', date: '2026-12-01', formats: ['reel'] }),
+        row({ key: 's1', date: '2026-12-01', formats: ['historia'] }),
+        row({ key: 'r2', date: '2026-12-03', formats: ['reel'], link: { kind: 'drive-folder', id: 'X', url: 'u' } }),
+        row({ key: 'r3', date: '2026-12-05', formats: ['reel'] }),
+      ],
+      feedFolders: [],
+      feedNumbered: [
+        { month: '2026-12', n: 1, media: media('N1') },
+        { month: '2026-12', n: 2, media: media('N2') },
+        { month: '2026-12', n: 3, media: media('N3') },
+        { month: '2026-12', n: 9, media: media('N9') },
+      ],
+      storyDays: [],
+    });
+    expect(out.find((p) => p.key === 'r1')?.link).toMatchObject({ kind: 'drive-file', id: 'N1' });
+    expect(out.find((p) => p.key === 's1')?.link).toBeNull();
+    expect(out.find((p) => p.key === 'r2')?.link).toMatchObject({ id: 'X' });
+    expect(out.find((p) => p.key === 'r3')?.media?.map((m) => m.id)).toEqual(['N3']);
+    expect(out.filter((p) => p.origin === 'drive').map((p) => p.key)).toEqual(['drive:N2', 'drive:N9']);
+  });
+
+  it('takes a loose dated feed file like a dated folder', () => {
+    const out = mergeSheetAndDrive({
+      rows: [row({ key: 'a', date: '2026-12-10', formats: ['carrusel'] })],
+      feedFolders: [{ id: 'F', date: '2026-12-10', title: '', media: media('F') }],
+      storyDays: [],
+    });
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({ link: { kind: 'drive-file', id: 'F' } });
+  });
 });

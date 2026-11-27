@@ -1,11 +1,13 @@
 import { dateFromName, monthFromFolderName } from './drive-dates';
 import { FOLDER_MIME, isMediaFile, listFolder, mapLimited, readTextFile, toMedia, type DriveFile } from './drive-api';
 import { cleanManualNote, isManualNoteName } from './manual';
-import type { DriveFeedFolder, DriveStoryDay } from './merge';
+import type { DriveFeedFolder, DriveFeedNumbered, DriveStoryDay } from './merge';
 
 /**
  * Finds a brand's dated material under its Instagram folder:
  *   <root>/Feed/<NN. Mes>/<DD-MM[. título]>/   → one feed piece per folder
+ *   <root>/Feed/<NN. Mes>/<DD-MM[. título]>.mp4 → or per loose dated file
+ *   <root>/Feed/<NN. Mes>/<NN>.mp4             → Nth feed piece of the month (see merge.ts)
  *   <root>/Stories/<NN. Mes>/<DD-MM. NN>.jpg   → that day's stories
  *   <root>/Stories/<AAAA-MM-DD …>/             → Motib's layout
  * Only month folders inside the requested window are opened.
@@ -43,16 +45,29 @@ interface DatedEntry {
   parentId: string;
 }
 
+/** "01.mp4", "02 reel.mp4" → 1, 2: a loose file numbered, not dated. */
+function ordinalFromName(name: string): number | null {
+  const m = name.replace(/\.[a-z0-9]{2,4}$/i, '').trim().match(/^(\d{1,2})(?:[\s._-]+\D.*)?$/);
+  return m && Number(m[1]) > 0 ? Number(m[1]) : null;
+}
+
+interface NumberedEntry {
+  file: DriveFile;
+  month: string; // YYYY-MM
+  n: number;
+}
+
 /** Dated children of a section, opening only the month folders in the window. */
-async function datedEntries(sectionId: string, w: Window): Promise<DatedEntry[]> {
+async function datedEntries(sectionId: string, w: Window): Promise<{ dated: DatedEntry[]; numbered: NumberedEntry[] }> {
   const top = await listFolder(sectionId);
   const out: DatedEntry[] = [];
-  const months: { id: string; year: number }[] = [];
+  const numbered: NumberedEntry[] = [];
+  const months: { id: string; year: number; month: number }[] = [];
   for (const f of top) {
     const month = f.mimeType === FOLDER_MIME ? monthFromFolderName(f.name) : null;
     if (month) {
       const year = yearForMonth(month, w);
-      if (year) months.push({ id: f.id, year });
+      if (year) months.push({ id: f.id, year, month });
       continue;
     }
     const d = dateFromName(f.name);
@@ -61,28 +76,38 @@ async function datedEntries(sectionId: string, w: Window): Promise<DatedEntry[]>
   const nested = await mapLimited(months, CONCURRENCY, async (m) =>
     (await listFolder(m.id)).flatMap((f) => {
       const d = dateFromName(f.name, m.year);
-      return d && inWindow(d.date, w) ? [{ file: f, ...d, parentId: m.id }] : [];
+      if (d) return inWindow(d.date, w) ? [{ file: f, ...d, parentId: m.id }] : [];
+      const n = f.mimeType !== FOLDER_MIME && isMediaFile(f) ? ordinalFromName(f.name) : null;
+      if (n) numbered.push({ file: f, month: `${m.year}-${String(m.month).padStart(2, '0')}`, n });
+      return [];
     }),
   );
-  return [...out, ...nested.flat()];
+  return { dated: [...out, ...nested.flat()], numbered };
 }
 
 export async function scanInstagramFolder(
   rootId: string,
   w: Window,
-): Promise<{ feedFolders: DriveFeedFolder[]; storyDays: DriveStoryDay[] }> {
+): Promise<{ feedFolders: DriveFeedFolder[]; feedNumbered: DriveFeedNumbered[]; storyDays: DriveStoryDay[] }> {
   const root = await listFolder(rootId);
   const feedRoot = root.find((f) => f.mimeType === FOLDER_MIME && FEED.test(f.name.trim()));
   const storiesRoot = root.find((f) => f.mimeType === FOLDER_MIME && STORIES.test(f.name.trim()));
 
-  const [feedEntries, storyEntries] = await Promise.all([
-    feedRoot ? datedEntries(feedRoot.id, w) : Promise.resolve([]),
-    storiesRoot ? datedEntries(storiesRoot.id, w) : Promise.resolve([]),
+  const none: { dated: DatedEntry[]; numbered: NumberedEntry[] } = { dated: [], numbered: [] };
+  const [feed, stories] = await Promise.all([
+    feedRoot ? datedEntries(feedRoot.id, w) : Promise.resolve(none),
+    storiesRoot ? datedEntries(storiesRoot.id, w) : Promise.resolve(none),
   ]);
+  const storyEntries = stories.dated;
 
-  const feedFolders = feedEntries
-    .filter((e) => e.file.mimeType === FOLDER_MIME)
-    .map((e) => ({ id: e.file.id, date: e.date, title: e.rest }));
+  // A feed piece is a dated folder or, when the team skips the folder, a dated file.
+  const feedFolders: DriveFeedFolder[] = feed.dated.flatMap((e) => {
+    if (e.file.mimeType === FOLDER_MIME) return [{ id: e.file.id, date: e.date, title: e.rest }];
+    return isMediaFile(e.file) ? [{ id: e.file.id, date: e.date, title: e.rest, media: toMedia(e.file) }] : [];
+  });
+  const feedNumbered: DriveFeedNumbered[] = feed.numbered
+    .map((e) => ({ month: e.month, n: e.n, media: toMedia(e.file) }))
+    .sort((a, b) => a.month.localeCompare(b.month) || a.n - b.n);
 
   // Stories: loose dated files group by day; dated folders contribute their files.
   const days = new Map<string, DriveStoryDay>();
@@ -109,5 +134,5 @@ export async function scanInstagramFolder(
   }
 
   const storyDays = [...days.values()].map((d) => ({ ...d, media: d.media.sort((a, b) => a.name.localeCompare(b.name)) }));
-  return { feedFolders, storyDays };
+  return { feedFolders, feedNumbered, storyDays };
 }

@@ -116,16 +116,17 @@ export async function loadBrandContent(
     sheetId ? readPlannedRows(sheetId, monthsInWindow(window.from, window.to)) : Promise.resolve([]),
     folderId
       ? scanInstagramFolder(folderId, window).catch((err) => {
-          if (unreadable(err)) return { feedFolders: [], storyDays: [] };
+          if (unreadable(err)) return { feedFolders: [], feedNumbered: [], storyDays: [] };
           throw err;
         })
-      : Promise.resolve({ feedFolders: [], storyDays: [] }),
+      : Promise.resolve({ feedFolders: [], feedNumbered: [], storyDays: [] }),
   ]);
 
-  const drafts = mergeSheetAndDrive({
-    rows: rows.filter((r) => !r.date || (r.date >= window.from && r.date <= window.to)),
-    ...drive,
-  });
+  // Merge whole month tabs, then cut to the window: a numbered feed file
+  // ("03.mp4") is the month's 3rd feed piece, counted from day 1.
+  const drafts = mergeSheetAndDrive({ rows, ...drive }).filter(
+    (d) => !d.date || (d.date >= window.from && d.date <= window.to),
+  );
   const pieces = await mapLimited(drafts, CONCURRENCY, finish);
   pieces.sort((a, b) => (a.date ?? '9999').localeCompare(b.date ?? '9999') || (a.time ?? '').localeCompare(b.time ?? ''));
   cache.set(cacheKey, { at: Date.now(), pieces });
