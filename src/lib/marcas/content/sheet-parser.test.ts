@@ -86,4 +86,20 @@ describe('rows that share a day', () => {
       ['C', expect.stringMatching(/-11-03$/), ['historia']],
     ]);
   });
+
+  it('take the date of an empty dated row above, not the last planned day', () => {
+    // Day 4's own row was left as template; its piece sits in the row below.
+    const grid = [
+      HEADER,
+      SUB,
+      row('3', 'Pedido', 'https://drive.google.com/file/d/a', [false, false, false]),
+      row('4', '', undefined, [false, false, false]),
+      [c(), c(), c(''), c('11'), c('Tanza'), c('Pieza', 'https://drive.google.com/file/d/b')],
+    ];
+    const rows = parsePlanningTab("Dic'26", grid);
+    expect(rows.map((x) => [x.title, x.date])).toEqual([
+      ['Pedido', '2026-12-03'],
+      ['Tanza', '2026-12-04'],
+    ]);
+  });
 });

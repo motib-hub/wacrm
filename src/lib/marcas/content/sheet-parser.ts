@@ -145,14 +145,17 @@ export function parsePlanningTab(tabTitle: string, grid: SheetCell[][]): Planned
     const link = parseLink(pieceCell?.hyperlink ?? (text(pieceCell).startsWith('http') ? text(pieceCell) : undefined));
     const title = text(at('title'));
     const copy = text(at('copy'));
+    // A day with two pieces lists the date once: a blank FECHA under a
+    // dated row belongs to that same day. The date is read before skipping
+    // template rows, because a day's first row may be empty and its piece
+    // planned in the undated row below it.
+    const ownDate = resolveDate(text(at('date')), month);
+    if (ownDate) lastDate = ownDate;
+
     // Template rows carry a day name and the literal "Pieza" but nothing
     // planned. Only rows with a topic, a link or a copy are content.
     if (!title && !link && !copy) continue;
 
-    // A day with two pieces lists the date once: a blank FECHA under a
-    // dated row belongs to that same day.
-    const ownDate = resolveDate(text(at('date')), month);
-    if (ownDate) lastDate = ownDate;
     rows.push({
       key: `${tabTitle}:${r + 1}`,
       date: ownDate ?? lastDate,
