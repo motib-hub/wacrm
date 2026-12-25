@@ -3,8 +3,8 @@
 import { MarcasGate } from "@/components/marcas/marcas-gate";
 import { MarcasSummaryPage } from "@/components/marcas/summary/marcas-summary-page";
 
-// Motib HUB → Marcas → Resumen: Instagram planned vs published, today,
-// what's missing this week and the tasks that are due.
+// Motib HUB → Marcas → Resumen: what to do today, what stopped working,
+// what is due, and Instagram planned vs published.
 export default function MarcasSummaryRoute() {
-  return <MarcasGate>{() => <MarcasSummaryPage />}</MarcasGate>;
+  return <MarcasGate>{(member) => <MarcasSummaryPage member={member} />}</MarcasGate>;
 }

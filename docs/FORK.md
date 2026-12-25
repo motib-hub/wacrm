@@ -60,6 +60,29 @@ be bumped before Meta retires it; GitHub disables scheduled workflows in
 a public repo after 60 days without commits (the stale flag shows it);
 the `meta` row's `client_email` holds the system user's name.
 
+### Pendientes (the funnel) and the morning mail
+
+Everything pending lives in `marcas_items` (`074_motib_funnel.sql`), each
+with an owner: `admin`, `claude`, `equipo` or `cliente`. It gets there
+three ways: by itself (`POST /api/marcas/hub/ingest`, called by the
+agency's own scripts with full lists per `scope`; a line that leaves the
+list is closed, a reworded one is followed, a decision taken in the hub
+is never overwritten), by hand (the capture box) or from the weekly
+sweep. `marcas_signals` holds what should keep happening: a rhythm, a
+robot's heartbeat or a queue that must stay loaded; late ones show as
+"broken or stopped". `equipo` sees only what is assigned to the team on
+its brands plus what it captured; signals are admin-only
+(`supabase/ci/marcas-funnel-checks.sql` asserts it).
+
+`src/lib/marcas/funnel/rules.ts` decides what matters today for both the
+summary page and the morning mail. The mail's content comes from
+`POST /api/marcas/hub/brief`; a private repo that already holds the mail
+account sends it. Scheduled Actions start hours late, so that workflow
+tries several times and `?claim=1` lets only one through per day.
+
+Both endpoints take the hub key (Bearer), of which only the SHA-256 is
+stored (`marcas_integrations`, id `hub`).
+
 ### Contenido (how the board stays in sync without storing anything)
 
 Nothing visual is stored. `GET /api/marcas/content` checks the brand

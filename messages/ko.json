@@ -3153,11 +3153,6 @@
     },
     "summary": {
       "timezone": "날짜는 아르헨티나 시간 기준입니다.",
-      "today": "오늘",
-      "tileYesterday": "어제 인스타그램",
-      "tileYesterdayHint": "게시 / 계획, 연결된 브랜드",
-      "tileOverdue": "기한 지난 작업",
-      "tileOverdueHint": "진행 중 {open} · 고객 대기 {waiting}",
       "igTitle": "인스타그램: 계획 vs. 게시",
       "igHint": "매일 계획표와 계정에 실제로 올라간 것을 비교합니다. 스토리는 사라지기 전에 하루 두 번 저장됩니다.",
       "igLegend": "초록: 모두 게시 · 주황: 일부 게시 · 빨강: 게시 없음 · ?: 첫 확인 이전의 스토리 · +N: 계획 없이 게시.",
@@ -3169,13 +3164,52 @@
       "cellFeed": "피드 {out}/{plan}",
       "cellStories": "스토리 {out}/{plan}",
       "someFailed": "읽지 못함: {brands}.",
-      "tasksTitle": "이번 주 작업",
       "tasksOpen": "작업 보기",
-      "tasksEmpty": "기한이 지났거나 다가오는 작업이 없습니다.",
-      "overdue": "기한 지남",
       "igStale": "{when} 이후 확인 안 됨",
       "igNeverRead": "아직 확인 안 됨",
-      "igTruncated": "이 화면에 담을 수 있는 것보다 데이터가 많아 앞부분만 표시합니다."
+      "igTruncated": "이 화면에 담을 수 있는 것보다 데이터가 많아 앞부분만 표시합니다.",
+      "yesterday": "어제 인스타그램: {total}개 중 {met}개",
+      "today": "오늘"
+    },
+    "funnel": {
+      "capture": "할 일 적기",
+      "capturePlaceholder": "요청, 아이디어, 잊지 말아야 할 일을 입력하거나 말하세요…",
+      "add": "추가",
+      "brand": "브랜드",
+      "noBrand": "일반",
+      "allBrands": "모든 브랜드",
+      "ownerLabel": "담당",
+      "owner": {
+        "admin": "관리자",
+        "claude": "Claude",
+        "equipo": "팀",
+        "cliente": "클라이언트 대기"
+      },
+      "view": {
+        "all": "전체",
+        "scheduled": "예약됨",
+        "quiet": "정체됨"
+      },
+      "quietHint": "30일 넘게 변동 없음: 처리하거나 날짜를 정하거나 제외하세요.",
+      "empty": "항목이 없습니다.",
+      "done": "완료로 표시",
+      "schedule": "날짜",
+      "drop": "제외",
+      "priority": "우선순위",
+      "prioritize": "우선 처리",
+      "unprioritize": "우선순위 해제",
+      "focusTitle": "오늘 할 일",
+      "focusEmpty": "대기 중인 일이 없습니다.",
+      "seeAll": "모두 보기 ({count})",
+      "brokenTitle": "중단되거나 문제 있음",
+      "brokenEmpty": "모두 정상 작동 중입니다.",
+      "never": "아직 신호 없음",
+      "ago": "{days, plural, =0 {마지막 신호: 오늘} other {#일 전}}",
+      "queueEmpty": "등록된 항목 없음",
+      "queueUntil": "{date}까지 등록됨",
+      "didIt": "완료함",
+      "dueTitle": "이번 주 마감",
+      "dueEmpty": "지났거나 임박한 항목이 없습니다."
     }
   },
   "Hub": {
@@ -3185,6 +3219,7 @@
     },
     "marcas": {
       "summary": "요약",
+      "funnel": "할 일 목록",
       "clients": "클라이언트",
       "tasks": "작업",
       "content": "콘텐츠"

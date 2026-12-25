@@ -6,23 +6,26 @@ import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { MarcasBrand } from "@/lib/marcas/types";
+import { brokenSignals, dueEntries, focusItems } from "@/lib/marcas/funnel/rules";
+import type { MarcasBrand, MarcasMember } from "@/lib/marcas/types";
 import { MarcasSectionHeader } from "../section-header";
 import { useMarcasWorkspace } from "../use-marcas-workspace";
 import { dayLabel } from "../content/content-style";
+import { CaptureBox } from "../funnel/capture-box";
+import { FunnelRow } from "../funnel/funnel-row";
+import { useFunnel, useOwnerLabels } from "../funnel/use-funnel";
 import { InstagramGrid } from "./instagram-grid";
 import { useMarcasSummary } from "./use-marcas-summary";
 
 /**
- * /marcas/resumen — the Marcas dashboard: did the plan go out on
- * Instagram and which tasks are due. Today's pieces and missing material
- * live in the content board, not here. Data and rules live in
- * useMarcasSummary and src/lib/marcas/instagram/tally.ts; this file only
- * lays it out.
+ * /marcas/resumen — the morning screen: what to do today, what stopped
+ * working, what is due, and whether the plan went out on Instagram. The
+ * rules live in src/lib/marcas/funnel/rules.ts (shared with the morning
+ * mail) and src/lib/marcas/instagram/tally.ts; this file lays them out.
  */
-export function MarcasSummaryPage() {
+export function MarcasSummaryPage({ member }: { member: MarcasMember }) {
   const t = useTranslations("Marcas");
-  const { brands, error } = useMarcasWorkspace(true);
+  const { brands, members, error } = useMarcasWorkspace(true);
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-5">
@@ -34,17 +37,22 @@ export function MarcasSummaryPage() {
           <Loader2 className="size-5 animate-spin text-muted-foreground" />
         </div>
       ) : (
-        <SummaryBody brands={brands} />
+        <SummaryBody brands={brands} members={members} isAdmin={member.role === "admin"} />
       )}
     </div>
   );
 }
 
-function SummaryBody({ brands }: { brands: MarcasBrand[] }) {
+const DUE_DAYS = 7;
+
+function SummaryBody({ brands, members, isAdmin }: { brands: MarcasBrand[]; members: MarcasMember[]; isAdmin: boolean }) {
   const t = useTranslations("Marcas.summary");
+  const tFunnel = useTranslations("Marcas.funnel");
   const tContent = useTranslations("Marcas.content");
   const locale = useLocale();
   const s = useMarcasSummary(brands);
+  const funnel = useFunnel({ withSignals: isAdmin });
+  const ownerLabels = useOwnerLabels(members);
 
   const brandsById = useMemo(() => new Map(brands.map((b) => [b.id, b])), [brands]);
   const brandName = (id: string) => brandsById.get(id)?.name ?? id;
@@ -52,28 +60,100 @@ function SummaryBody({ brands }: { brands: MarcasBrand[] }) {
   const ig = s.instagram.data;
   const failedBrands = Object.keys(s.content.errors);
 
+  const focus = focusItems(funnel.items ?? [], s.today, isAdmin ? "admin" : "equipo");
+  const due = dueEntries(funnel.items ?? [], s.tasks ?? [], s.today, DUE_DAYS);
+  // eslint-disable-next-line react-hooks/purity -- "late" is relative to now by design
+  const broken = brokenSignals(funnel.signals ?? [], new Date());
+
   return (
     <div className="flex flex-col gap-5">
+      <CaptureBox brands={brands} ownerLabels={ownerLabels} onAdd={funnel.add} />
+      {funnel.error ? <p className="text-sm text-destructive">{funnel.error}</p> : null}
+
+      <Panel
+        title={tFunnel("focusTitle")}
+        action={<PanelLink href="/marcas/pendientes" label={tFunnel("seeAll", { count: funnel.items?.length ?? 0 })} />}
+        loading={!funnel.items && !funnel.error}
+        empty={focus.length === 0 ? tFunnel("focusEmpty") : null}
+      >
+        {focus.map((item) => (
+          <FunnelRow
+            key={item.id}
+            item={item}
+            brand={item.brand_id ? brandsById.get(item.brand_id) : undefined}
+            today={s.today}
+            ownerLabels={ownerLabels}
+            canReassign={isAdmin}
+            onUpdate={funnel.update}
+          />
+        ))}
+      </Panel>
+
+      <div className={cn("grid gap-5", isAdmin && "lg:grid-cols-2")}>
+        {isAdmin ? (
+          <Panel title={tFunnel("brokenTitle")} loading={!funnel.signals && !funnel.error} empty={broken.length === 0 ? tFunnel("brokenEmpty") : null}>
+            {broken.map((signal) => (
+              <li key={signal.id} className="flex items-center gap-2 py-2 text-sm">
+                <span className={cn("size-2 shrink-0 rounded-full", signal.alert || signal.kind === "robot" ? "bg-destructive" : "bg-amber-500")} />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-foreground">{signal.label}</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {signal.alert ??
+                      (signal.kind === "cola"
+                        ? signal.days === null || signal.days < 0
+                          ? tFunnel("queueEmpty")
+                          : tFunnel("queueUntil", { date: dayLabel(signal.covers_until!, locale) })
+                        : signal.days === null
+                          ? tFunnel("never")
+                          : tFunnel("ago", { days: signal.days }))}
+                  </span>
+                </span>
+                {signal.kind === "ritmo" && !signal.auto ? (
+                  <Button variant="outline" size="sm" onClick={() => funnel.mark(signal.id)}>
+                    {tFunnel("didIt")}
+                  </Button>
+                ) : null}
+              </li>
+            ))}
+          </Panel>
+        ) : null}
+
+        <Panel
+          title={tFunnel("dueTitle")}
+          action={<PanelLink href="/marcas/tareas" label={t("tasksOpen")} />}
+          loading={(!s.tasks || !funnel.items) && !funnel.error}
+          empty={due.length === 0 ? tFunnel("dueEmpty") : null}
+        >
+          {due.map((entry) => (
+            <li key={entry.key} className="flex items-center gap-2 py-2 text-sm">
+              <span className="size-2 shrink-0 rounded-full bg-muted-foreground" style={{ backgroundColor: entry.brandId ? brandsById.get(entry.brandId)?.color : undefined }} />
+              <span className="min-w-0 flex-1 truncate text-foreground">{entry.title}</span>
+              <span className={cn("shrink-0 text-xs", entry.late ? "font-medium text-destructive" : "text-muted-foreground")}>
+                {dayLabel(entry.date, locale)}
+              </span>
+            </li>
+          ))}
+        </Panel>
+      </div>
+
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <span>{t("timezone")}</span>
-        <Button variant="outline" size="sm" className="ml-auto" onClick={s.reload} disabled={s.content.loading}>
+        <span>
+          {pieces && ig && s.yesterday.total > 0 ? `${t("yesterday", { met: s.yesterday.met, total: s.yesterday.total })} · ` : ""}
+          {t("timezone")}
+        </span>
+        <Button
+          variant="outline"
+          size="sm"
+          className="ml-auto"
+          onClick={() => {
+            s.reload();
+            void funnel.reload();
+          }}
+          disabled={s.content.loading}
+        >
           <RefreshCw className={cn("size-3.5", s.content.loading && "animate-spin")} />
           {tContent("refresh")}
         </Button>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3">
-        <Tile
-          label={t("tileYesterday")}
-          value={!pieces || !ig ? "…" : s.yesterday.total > 0 ? `${s.yesterday.met}/${s.yesterday.total}` : "—"}
-          hint={t("tileYesterdayHint")}
-        />
-        <Tile
-          label={t("tileOverdue")}
-          value={s.taskTotals ? String(s.taskTotals.overdue) : "…"}
-          hint={s.taskTotals ? t("tileOverdueHint", { open: s.taskTotals.open, waiting: s.taskTotals.waitingClient }) : ""}
-          tone={s.taskTotals && s.taskTotals.overdue > 0 ? "bad" : undefined}
-        />
       </div>
 
       <InstagramGrid
@@ -86,52 +166,16 @@ function SummaryBody({ brands }: { brands: MarcasBrand[] }) {
         truncated={ig?.truncated ?? false}
         footer={failedBrands.length > 0 ? t("someFailed", { brands: failedBrands.map(brandName).join(", ") }) : null}
       />
-
-      <Panel
-        title={t("tasksTitle")}
-        action={
-          <Link href="/marcas/tareas" className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
-            {t("tasksOpen")}
-            <ArrowRight className="size-3" />
-          </Link>
-        }
-        loading={!s.tasks}
-        empty={s.dueSoon.length === 0 ? t("tasksEmpty") : null}
-      >
-        {s.dueSoon.map((task) => {
-          const late = task.due_date! < s.today;
-          return (
-            <li key={task.id} className="flex items-center gap-2 py-2 text-sm">
-              <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: brandsById.get(task.brand_id)?.color }} />
-              <span className="min-w-0 flex-1 truncate text-foreground">{task.title}</span>
-              <span className="hidden text-xs text-muted-foreground sm:inline">{brandName(task.brand_id)}</span>
-              <span className={cn("shrink-0 text-xs", late ? "font-medium text-destructive" : "text-muted-foreground")}>
-                {late ? t("overdue") : dayLabel(task.due_date!, locale)}
-              </span>
-            </li>
-          );
-        })}
-      </Panel>
-
     </div>
   );
 }
 
-function Tile({ label, value, hint, tone }: { label: string; value: string; hint: string; tone?: "warn" | "bad" }) {
+function PanelLink({ href, label }: { href: string; label: string }) {
   return (
-    <div className="flex flex-col gap-1 rounded-xl border border-border bg-card p-3">
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <span
-        className={cn(
-          "text-2xl font-semibold tabular-nums text-foreground",
-          tone === "warn" && "text-amber-600 dark:text-amber-300",
-          tone === "bad" && "text-destructive",
-        )}
-      >
-        {value}
-      </span>
-      <span className="text-[11px] leading-tight text-muted-foreground">{hint}</span>
-    </div>
+    <Link href={href} className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
+      {label}
+      <ArrowRight className="size-3" />
+    </Link>
   );
 }
 

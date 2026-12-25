@@ -8,6 +8,7 @@ import {
   ChevronDown,
   Images,
   Gauge,
+  Inbox,
   LayoutGrid,
   ListTodo,
   MessagesSquare,
@@ -41,6 +42,7 @@ interface HubNavProps {
 
 const SECTION_ICON: Record<MarcasSectionKey, ComponentType<{ className?: string }>> = {
   summary: Gauge,
+  funnel: Inbox,
   clients: LayoutGrid,
   tasks: ListTodo,
   content: Images,

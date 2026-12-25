@@ -3153,11 +3153,6 @@
     },
     "summary": {
       "timezone": "Dias no horário da Argentina.",
-      "today": "Hoje",
-      "tileYesterday": "Ontem no Instagram",
-      "tileYesterdayHint": "Publicado / planejado, marcas conectadas",
-      "tileOverdue": "Tarefas atrasadas",
-      "tileOverdueHint": "{open} abertas · {waiting} aguardando o cliente",
       "igTitle": "Instagram: planejado vs. publicado",
       "igHint": "Cada dia compara a planilha com o que saiu na conta. Os stories são salvos duas vezes por dia, antes de sumirem.",
       "igLegend": "Verde: saiu tudo · Âmbar: saiu uma parte · Vermelho: não saiu nada · ?: stories antes da primeira leitura · +N: publicado sem planejar.",
@@ -3169,13 +3164,52 @@
       "cellFeed": "F {out}/{plan}",
       "cellStories": "S {out}/{plan}",
       "someFailed": "Não foi possível ler: {brands}.",
-      "tasksTitle": "Tarefas da semana",
       "tasksOpen": "Ver tarefas",
-      "tasksEmpty": "Nenhuma tarefa atrasada ou a vencer.",
-      "overdue": "Atrasada",
       "igStale": "Sem leitura desde {when}",
       "igNeverRead": "Ainda sem leitura",
-      "igTruncated": "Há mais dados do que cabem nesta visão; mostrando os primeiros."
+      "igTruncated": "Há mais dados do que cabem nesta visão; mostrando os primeiros.",
+      "yesterday": "Ontem no Instagram: {met} de {total}",
+      "today": "Hoje"
+    },
+    "funnel": {
+      "capture": "Anotar algo pendente",
+      "capturePlaceholder": "Escreva ou dite qualquer coisa: um pedido, uma ideia, algo para não esquecer…",
+      "add": "Anotar",
+      "brand": "Marca",
+      "noBrand": "Geral",
+      "allBrands": "Todas as marcas",
+      "ownerLabel": "Quem resolve",
+      "owner": {
+        "admin": "Direção",
+        "claude": "Claude",
+        "equipo": "Equipe",
+        "cliente": "Aguardando cliente"
+      },
+      "view": {
+        "all": "Tudo",
+        "scheduled": "Agendado",
+        "quiet": "Parado"
+      },
+      "quietHint": "Mais de 30 dias sem movimento: faça, defina uma data ou descarte.",
+      "empty": "Nada por aqui.",
+      "done": "Marcar como feito",
+      "schedule": "Data",
+      "drop": "Descartar",
+      "priority": "Prioridade",
+      "prioritize": "Priorizar",
+      "unprioritize": "Remover prioridade",
+      "focusTitle": "Para você hoje",
+      "focusEmpty": "Nada pendente para você.",
+      "seeAll": "Ver tudo ({count})",
+      "brokenTitle": "Quebrado ou parado",
+      "brokenEmpty": "Tudo funcionando e em dia.",
+      "never": "Ainda sem sinal",
+      "ago": "{days, plural, =0 {Último sinal: hoje} =1 {Há 1 dia} other {Há # dias}}",
+      "queueEmpty": "Nada carregado",
+      "queueUntil": "Carregado até {date}",
+      "didIt": "Já fiz",
+      "dueTitle": "Vence esta semana",
+      "dueEmpty": "Nada vencido nem por vencer."
     }
   },
   "Hub": {
@@ -3185,6 +3219,7 @@
     },
     "marcas": {
       "summary": "Resumo",
+      "funnel": "Pendências",
       "clients": "Clientes",
       "tasks": "Tarefas",
       "content": "Conteúdo"
