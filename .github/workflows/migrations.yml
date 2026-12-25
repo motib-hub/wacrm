@@ -50,6 +50,17 @@ jobs:
           # bump in a PR, not a Tuesday where main goes red.
           version: 2.113.0
 
+      # Fork-only: our migrations reuse upstream's numbers (059_motib_*),
+      # and the CLI wants a unique version per file. Give each file a
+      # unique one in this checkout, keeping filename order; the real
+      # names come back after the replay (see "Restore migration names").
+      - name: Number migrations uniquely (fork)
+        run: |
+          cd supabase/migrations
+          LC_ALL=C ls -- *.sql | awk '{ v=substr($0,1,3); n=(v==p)?n+1:0; p=v; printf "%s %s%02d%s\n",$0,v,n,substr($0,4) }' \
+            | while read -r from to; do mv -- "$from" "$to"; done
+          ls
+
       - name: Start Postgres
         run: supabase db start
 
@@ -62,6 +73,9 @@ jobs:
       # seed script and this is about schema, not data.
       - name: Replay every migration from scratch
         run: supabase db reset --local --no-seed
+
+      - name: Restore migration names (fork)
+        run: git checkout -- supabase/migrations && git clean -fdq supabase/migrations
 
       - name: Check that automation steps cannot form a loop
         run: |
