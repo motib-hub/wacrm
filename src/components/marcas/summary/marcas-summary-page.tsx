@@ -89,7 +89,7 @@ function SummaryBody({ brands, members, isAdmin }: { brands: MarcasBrand[]; memb
         ))}
       </Panel>
 
-      <div className={cn("grid gap-5", isAdmin && "lg:grid-cols-2")}>
+      <div className={cn("grid grid-cols-1 gap-5", isAdmin && "lg:grid-cols-2")}>
         {isAdmin ? (
           <Panel title={tFunnel("brokenTitle")} loading={!funnel.signals && !funnel.error} empty={broken.length === 0 ? tFunnel("brokenEmpty") : null}>
             {broken.map((signal) => (

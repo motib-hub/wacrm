@@ -81,7 +81,7 @@ describe('planSync', () => {
     expect(plan).toEqual({ create: [], close: [], closedInHub: [], update: [{ id: '1', ref: 'b', detail: null }] });
   });
   it('never reopens what was closed in the hub, but reports it', () => {
-    const plan = planSync([known('1', 'a', 'Algo', 'descartado')], [incoming('a', 'Algo')]);
+    const plan = planSync([known('1', 'a', 'Algo', 'hecho'), known('2', 'b', 'Nota', 'descartado')], [incoming('a', 'Algo'), incoming('b', 'Nota')]);
     expect(plan).toEqual({ create: [], update: [], close: [], closedInHub: ['Algo'] });
   });
   it('does nothing when nothing changed', () => {

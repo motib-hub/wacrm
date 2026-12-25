@@ -22,7 +22,7 @@ export interface SyncPlan {
   update: { id: string; ref: string; detail: string | null }[];
   /** Gone from the notes: done there. */
   close: string[];
-  /** Closed in the hub but still written in the notes. */
+  /** Done in the hub but still written in the notes. Dropped ones stay quiet: they were never work. */
   closedInHub: string[];
 }
 
@@ -57,7 +57,7 @@ export function planSync(known: Known[], incoming: IncomingItem[]): SyncPlan {
   const fresh: IncomingItem[] = [];
   const pair = (row: Known, item: IncomingItem) => {
     unmatched.delete(row.ref!);
-    if (isClosed(row)) plan.closedInHub.push(item.title);
+    if (row.status === 'hecho') plan.closedInHub.push(item.title);
     if (row.ref !== item.ref || row.detail !== item.detail) {
       plan.update.push({ id: row.id, ref: item.ref, detail: item.detail });
     }
