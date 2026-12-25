@@ -5,6 +5,7 @@
  */
 export const MARCAS_SECTIONS = [
   { key: 'summary', href: '/marcas/resumen' },
+  { key: 'funnel', href: '/marcas/pendientes' },
   { key: 'clients', href: '/marcas' },
   { key: 'tasks', href: '/marcas/tareas' },
   { key: 'content', href: '/marcas/contenido' },

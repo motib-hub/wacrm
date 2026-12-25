@@ -3,14 +3,12 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ContentPiece } from "@/lib/marcas/content/types";
 import { argentinaDate, dayScore, shiftDate, tallyDays, type DayTally } from "@/lib/marcas/instagram/tally";
-import { dueSoon, taskTotals } from "@/lib/marcas/summary";
 import type { MarcasBrand } from "@/lib/marcas/types";
 import { useAllBrandsContent } from "../content/use-all-brands-content";
 import { useMarcasTasks } from "../use-marcas-tasks";
 import { useInstagramPublished } from "./use-instagram-published";
 
 const PAST_DAYS = 6;
-const DUE_SOON_SHOWN = 8;
 
 /** A read older than this means the schedule stopped: say so on the row. */
 const STALE_MS = 26 * 3_600_000;
@@ -86,8 +84,6 @@ export function useMarcasSummary(brands: MarcasBrand[]) {
     igRows,
     yesterday,
     tasks,
-    taskTotals: tasks ? taskTotals(tasks) : null,
-    dueSoon: tasks ? dueSoon(tasks).slice(0, DUE_SOON_SHOWN) : [],
     reload: () => {
       setToday(argentinaDate(new Date()));
       content.reload();
