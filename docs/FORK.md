@@ -139,3 +139,4 @@ index and broken every inbound message insert).
 |---|---|---|
 | 2026-09-03 | security fixes only (cherry-picked) | 8 advisories |
 | 2026-11-15 | `c81299d` (383 commits) | i18n, BSUID identities, idempotent inbound, authz fixes; prep migration 036_motib; app secret now survives a blank re-save |
+| 2026-12-25 | `d5b642f` (131 commits) | Security: private media buckets, server-only `whatsapp_config`, secrets hidden from the browser, webhook checks which Meta app signed. Order matters: 060–070 before the deploy, 071–074 after. `074_motib` re-closes the fork tables that 064 re-grants and lists the fork's `whatsapp_config` columns. When upstream adds a column list or a grant on a table the fork extended, check both |

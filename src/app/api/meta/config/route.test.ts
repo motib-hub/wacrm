@@ -83,8 +83,14 @@ vi.mock('@supabase/supabase-js', () => ({
     from: vi.fn(() => {
       const b: Record<string, unknown> = {}
       const chain = () => b
-      for (const m of ['select', 'eq', 'neq', 'or']) b[m] = vi.fn(chain)
-      b.maybeSingle = vi.fn(() => Promise.resolve({ data: claimedRow, error: null }))
+      // GET reads the caller's own row here; POST asks who claimed a page.
+      let ownRow = false
+      for (const m of ['eq', 'neq', 'or']) b[m] = vi.fn(chain)
+      b.select = vi.fn((columns: string) => {
+        ownRow = columns.includes('access_token')
+        return b
+      })
+      b.maybeSingle = vi.fn(() => Promise.resolve({ data: ownRow ? configRow : claimedRow, error: null }))
       return b
     }),
   })),

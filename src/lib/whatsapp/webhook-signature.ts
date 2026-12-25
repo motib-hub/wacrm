@@ -60,13 +60,18 @@ function signatureMatches(rawBody: string, signatureHeader: string, secret: stri
   return crypto.timingSafeEqual(a, b)
 }
 
+export interface WebhookSigner {
+  secret: string
+  hasOtherApps: boolean
+}
+
 export function verifyMetaWebhookSignature(
   rawBody: string,
   signatureHeader: string | null,
   /** Candidate app secrets. Nullish entries are ignored, so callers can
    *  pass a possibly-absent per-account secret without filtering. */
   secrets?: (string | null | undefined)[],
-): boolean {
+): WebhookSigner | null {
   const candidates = [
     ...new Set([
       ...(secrets ?? []).filter((x): x is string => Boolean(x && x.trim())),
@@ -79,21 +84,22 @@ export function verifyMetaWebhookSignature(
         'META_APP_SECRET (Meta → App Settings → Basic → App Secret), or ' +
         'give this account its own app in Settings → WhatsApp.',
     )
-    return false
+    return null
   }
 
-  if (!signatureHeader) return false
-  if (!signatureHeader.startsWith('sha256=')) return false
+  if (!signatureHeader) return null
+  if (!signatureHeader.startsWith('sha256=')) return null
 
   // Deliberately no early return inside the loop's compare: every
   // candidate is checked with timingSafeEqual, and the loop cost is
   // proportional to the number of configured apps (public knowledge
   // from the operator's point of view), not to the secret contents.
-  let ok = false
+  let signingSecret: string | null = null
   for (const secret of candidates) {
-    if (signatureMatches(rawBody, signatureHeader, secret)) ok = true
+    if (signatureMatches(rawBody, signatureHeader, secret)) signingSecret = secret
   }
-  return ok
+  if (signingSecret === null) return null
+  return { secret: signingSecret, hasOtherApps: candidates.length > 1 }
 }
 
 export function verifyTokenMatches(stored: string, presented: string): boolean {
