@@ -84,7 +84,7 @@ export function MetaPageConfigPanel() {
     try {
       const { data, error } = await supabase
         .from('meta_page_config')
-        .select('*')
+        .select('id, account_id, user_id, page_id, ig_user_id, page_name, app_id, status, connected_at, created_at, updated_at')
         .eq('account_id', acctId)
         .maybeSingle();
 

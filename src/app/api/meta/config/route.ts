@@ -84,7 +84,9 @@ export async function GET() {
       )
     }
 
-    const { data: config, error: configError } = await supabase
+    // Admin client: the browser role can't read access_token (074_motib).
+    // Scoped to the account the session above belongs to.
+    const { data: config, error: configError } = await supabaseAdmin()
       .from('meta_page_config')
       .select('page_id, ig_user_id, page_name, access_token, app_id, status')
       .eq('account_id', accountId)

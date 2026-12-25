@@ -35,6 +35,10 @@ import {
 import type { WhatsAppConfig as WhatsAppConfigType } from '@/types';
 
 const MASKED_TOKEN = '••••••••••••••••';
+// Fork columns (coexistence, imports, app_id) are listed too: a missing
+// `coexistence` would read as off and be saved back as off.
+const CONFIG_COLUMNS =
+  'id, user_id, phone_number_id, waba_id, status, connected_at, registered_at, subscribed_apps_at, last_registration_error, mirror_inbound_media, coexistence, contacts_sync_requested_at, history_sync_requested_at, history_synced_at, last_sync_error, app_id';
 
 type ConnectionStatus = 'connected' | 'disconnected' | 'unknown';
 type ResetReason = 'token_corrupted' | 'meta_api_error' | null;
@@ -117,6 +121,7 @@ export function WhatsAppConfig() {
   const [appSecret, setAppSecret] = useState('');
   const [syncing, setSyncing] = useState(false);
   const [verifyEdited, setVerifyEdited] = useState(false);
+  const [hasVerifyToken, setHasVerifyToken] = useState(false);
 
   // Inbound-media mirror (issue #466). Unlike everything else on this
   // page it is NOT part of handleSave: that path insists on re-entering
@@ -163,7 +168,7 @@ export function WhatsAppConfig() {
       // remains accurate.
       const { data, error } = await supabase
         .from('whatsapp_config')
-        .select('*')
+        .select(CONFIG_COLUMNS)
         .eq('account_id', acctId)
         .maybeSingle();
 
@@ -176,10 +181,6 @@ export function WhatsAppConfig() {
         setPhoneNumberId(data.phone_number_id || '');
         setWabaId(data.waba_id || '');
         setAccessToken(MASKED_TOKEN);
-        // Same treatment as the access token: the row carries the encrypted
-        // value, which is enough to know one exists. Show a mask instead of
-        // an empty box so nobody concludes the token was never saved.
-        setVerifyToken(data.verify_token ? MASKED_TOKEN : '');
         setVerifyEdited(false);
         setPin('');
         setTokenEdited(false);
@@ -193,6 +194,7 @@ export function WhatsAppConfig() {
         setWabaId('');
         setAccessToken('');
         setVerifyToken('');
+        setHasVerifyToken(false);
         setPin('');
         setTokenEdited(false);
         setCoexistence(false);
@@ -207,6 +209,9 @@ export function WhatsAppConfig() {
         try {
           const res = await fetch('/api/whatsapp/config', { method: 'GET' });
           const payload = await res.json();
+          const verifySaved = payload.has_verify_token === true;
+          setHasVerifyToken(verifySaved);
+          setVerifyToken(verifySaved ? MASKED_TOKEN : '');
 
           if (payload.connected) {
             setConnectionStatus('connected');
@@ -534,6 +539,7 @@ export function WhatsAppConfig() {
       setWabaId('');
       setAccessToken('');
       setVerifyToken('');
+      setHasVerifyToken(false);
       setTokenEdited(false);
       setVerifyEdited(false);
       setConnectionStatus('disconnected');
@@ -885,7 +891,7 @@ export function WhatsAppConfig() {
                 className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
               />
               <p className="text-xs text-muted-foreground">
-                {config?.verify_token && !verifyEdited
+                {hasVerifyToken && !verifyEdited
                   ? t('webhookVerifyTokenSaved')
                   : t('webhookVerifyTokenHint')}
               </p>

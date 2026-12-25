@@ -1,5 +1,6 @@
 import type { AccountRole } from "@/lib/auth/roles";
 import type { InteractiveMessagePayload } from "@/lib/whatsapp/interactive";
+import type { ContactReferralSource } from "@/lib/contacts/referral-source";
 
 export type {
   InteractiveMessagePayload,
@@ -119,6 +120,8 @@ export interface Contact {
   email?: string;
   company?: string;
   avatar_url?: string;
+  referral_source?: ContactReferralSource | null;
+  referral_received_at?: string | null;
   created_at: string;
   updated_at: string;
   /** Hydrated by queries that embed `contact_tags(tags(*))` (e.g. the
@@ -346,8 +349,6 @@ export interface WhatsAppConfig {
   user_id: string;
   phone_number_id: string;
   waba_id?: string;
-  access_token: string;
-  verify_token?: string;
   status: 'connected' | 'disconnected';
   connected_at?: string;
   /**
@@ -393,7 +394,8 @@ export interface MetaPageConfig {
   /** Nullable — a page can run Lead Ads with no Instagram account linked. */
   ig_user_id?: string | null;
   page_name?: string | null;
-  access_token: string;
+  /** Encrypted. Server only: the browser role can't select it. */
+  access_token?: string;
   /** Falls back to the operator-wide META_APP_SECRET env var when absent. */
   app_secret?: string | null;
   app_id?: string | null;
