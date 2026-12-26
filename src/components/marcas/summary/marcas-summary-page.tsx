@@ -10,6 +10,7 @@ import { brokenSignals, dueEntries, focusItems } from "@/lib/marcas/funnel/rules
 import type { MarcasBrand, MarcasMember } from "@/lib/marcas/types";
 import { MarcasSectionHeader } from "../section-header";
 import { useMarcasWorkspace } from "../use-marcas-workspace";
+import { AgendaNotices } from "../agenda/agenda-notices";
 import { dayLabel } from "../content/content-style";
 import { CaptureBox } from "../funnel/capture-box";
 import { FunnelRow } from "../funnel/funnel-row";
@@ -88,6 +89,8 @@ function SummaryBody({ brands, members, isAdmin }: { brands: MarcasBrand[]; memb
           />
         ))}
       </Panel>
+
+      {isAdmin ? <AgendaNotices brandsById={brandsById} today={s.today} /> : null}
 
       <div className={cn("grid grid-cols-1 gap-5", isAdmin && "lg:grid-cols-2")}>
         {isAdmin ? (

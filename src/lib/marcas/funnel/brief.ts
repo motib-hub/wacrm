@@ -1,3 +1,5 @@
+import { agendaLine } from '../agenda/spanish';
+import type { AgendaEntry } from '../agenda/types';
 import { argentinaDate } from '../instagram/tally';
 import type { MarcasTask } from '../types';
 import { brokenSignals, dueEntries, focusItems, isActive, quietItems } from './rules';
@@ -12,6 +14,8 @@ export interface BriefInput {
   items: FunnelItem[];
   tasks: MarcasTask[];
   signals: SignalStatus[];
+  /** Dates whose notice is open (agenda/rules.ts, agendaNotices). */
+  agenda?: AgendaEntry[];
   brandNames: Map<string, string>;
   hubUrl: string;
   now: Date;
@@ -30,6 +34,7 @@ interface Section {
 
 const DUE_MAX = 6;
 const BROKEN_MAX = 6;
+const AGENDA_MAX = 6;
 
 const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -42,7 +47,7 @@ function capped(lines: string[], max: number): string[] {
   return lines.length > max ? [...lines.slice(0, max), `y ${lines.length - max} más en el hub`] : lines;
 }
 
-export function buildBrief({ items, tasks, signals, brandNames, hubUrl, now }: BriefInput): Brief {
+export function buildBrief({ items, tasks, signals, agenda = [], brandNames, hubUrl, now }: BriefInput): Brief {
   const today = argentinaDate(now);
   const isMonday = new Date(`${today}T12:00:00Z`).getUTCDay() === 1;
   const withBrand = (title: string, brandId: string | null) =>
@@ -65,6 +70,10 @@ export function buildBrief({ items, tasks, signals, brandNames, hubUrl, now }: B
     { title: 'Para vos hoy', lines: focus.map((i) => withBrand(i.title, i.brand_id)) },
     { title: 'Roto o cortado', lines: capped(broken, BROKEN_MAX) },
     { title: 'Vence', lines: capped(due, DUE_MAX) },
+    {
+      title: 'Agenda',
+      lines: capped(agenda.map((e) => agendaLine(e, e.brandId ? (brandNames.get(e.brandId) ?? e.brandId) : null)), AGENDA_MAX),
+    },
   ];
   if (isMonday) {
     const ideas = items.filter((i) => i.source === 'barrido' && i.status === 'abierto');

@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/ai/admin-client';
+import { fetchDates } from '@/lib/marcas/agenda/api';
+import { agendaEntries, agendaNotices } from '@/lib/marcas/agenda/rules';
+import type { AgendaEntry } from '@/lib/marcas/agenda/types';
+import { fetchFinance } from '@/lib/marcas/finance/api';
 import { buildBrief } from '@/lib/marcas/funnel/brief';
 import { isHubRequest } from '@/lib/marcas/funnel/key';
 import { ITEM_COLUMNS, type FunnelItem, type SignalStatus } from '@/lib/marcas/funnel/types';
@@ -20,6 +24,17 @@ const FROM_HOUR = 7;
 const UNTIL_HOUR = 20;
 const TASK_COLUMNS = 'id, brand_id, title, status, assignee_id, due_date, created_at, updated_at, done_at';
 
+/** Dates to warn about. The mail still goes out if they can't be read. */
+async function readNotices(db: ReturnType<typeof supabaseAdmin>, today: string): Promise<AgendaEntry[]> {
+  try {
+    const [dates, finance] = await Promise.all([fetchDates(db), fetchFinance(db)]);
+    return agendaNotices(agendaEntries({ dates, finance, items: [], signals: [] }, today));
+  } catch (err) {
+    console.error('[marcas/hub/brief] agenda:', err instanceof Error ? err.message : err);
+    return [];
+  }
+}
+
 export async function POST(request: Request) {
   if (!(await isHubRequest(request))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const db = supabaseAdmin();
@@ -34,11 +49,12 @@ export async function POST(request: Request) {
   const hour = (now.getUTCHours() + 21) % 24;
   if (claim && (hour < FROM_HOUR || hour > UNTIL_HOUR)) return new NextResponse(null, { status: 204 });
 
-  const [items, tasks, signals, brands] = await Promise.all([
+  const [items, tasks, signals, brands, agenda] = await Promise.all([
     db.from('marcas_items').select(ITEM_COLUMNS).in('status', ['abierto', 'agendado']).limit(1000),
     db.from('marcas_tasks').select(TASK_COLUMNS).neq('status', 'hecho').limit(1000),
     db.rpc('marcas_signal_status'),
     db.from('marcas_brands').select('id, name'),
+    readNotices(db, argentinaDate(now)),
   ]);
   const failed = [items, tasks, signals, brands].find((r) => r.error);
   if (failed) {
@@ -50,6 +66,7 @@ export async function POST(request: Request) {
     items: items.data as FunnelItem[],
     tasks: tasks.data as MarcasTask[],
     signals: signals.data as SignalStatus[],
+    agenda,
     brandNames: new Map((brands.data as { id: string; name: string }[]).map((b) => [b.id, b.name])),
     hubUrl: `${new URL(request.url).origin}/marcas/resumen`,
     now,

@@ -5,6 +5,7 @@ import { useEffect, useState, type ComponentType } from "react";
 import { useTranslations } from "next-intl";
 import {
   Briefcase,
+  CalendarClock,
   ChevronDown,
   Images,
   Gauge,
@@ -12,9 +13,10 @@ import {
   LayoutGrid,
   ListTodo,
   MessagesSquare,
+  Wallet,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { MARCAS_SECTIONS, type MarcasSectionKey } from "@/lib/marcas/sections";
+import { sectionsFor, type MarcasSectionKey } from "@/lib/marcas/sections";
 import { useMarcasMember } from "@/hooks/use-marcas-member";
 import {
   HUB_COLLAPSED_STORAGE_KEY,
@@ -46,13 +48,9 @@ const SECTION_ICON: Record<MarcasSectionKey, ComponentType<{ className?: string 
   clients: LayoutGrid,
   tasks: ListTodo,
   content: Images,
+  agenda: CalendarClock,
+  finance: Wallet,
 };
-
-const MARCAS_ITEMS: HubNavItem[] = MARCAS_SECTIONS.map((s) => ({
-  href: s.href,
-  labelKey: s.key,
-  icon: SECTION_ICON[s.key],
-}));
 
 const GROUP_ICON: Record<HubGroupKey, ComponentType<{ className?: string }>> = {
   marcas: Briefcase,
@@ -79,7 +77,9 @@ export function HubNav({ crmItems, pathname, totalUnread, unreadNotifications }:
     }
   }, []);
 
-  const groups = hubGroups(member?.role ?? null, MARCAS_ITEMS, crmItems);
+  const role = member?.role ?? null;
+  const marcasItems: HubNavItem[] = sectionsFor(role).map((s) => ({ href: s.href, labelKey: s.key, icon: SECTION_ICON[s.key] }));
+  const groups = hubGroups(role, marcasItems, crmItems);
   if (groups.length === 0) return null;
 
   const toggle = (key: HubGroupKey) => {
