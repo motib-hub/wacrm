@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { isHubLinkActive } from "@/lib/hub/nav";
-import { MARCAS_SECTIONS, MARCAS_SECTION_HREFS } from "@/lib/marcas/sections";
+import { MARCAS_SECTION_HREFS, sectionsFor } from "@/lib/marcas/sections";
+import { useMarcasMember } from "@/hooks/use-marcas-member";
 
 /**
  * Title + section tabs on top of every Marcas page. The tabs repeat the
@@ -17,6 +18,7 @@ export function MarcasSectionHeader({ children }: { children?: React.ReactNode }
   const t = useTranslations("Marcas");
   const tHub = useTranslations("Hub");
   const pathname = usePathname();
+  const { member } = useMarcasMember();
 
   return (
     <div className="flex flex-col gap-4">
@@ -30,7 +32,7 @@ export function MarcasSectionHeader({ children }: { children?: React.ReactNode }
           className="-mx-4 max-w-[100vw] overflow-x-auto px-4 sm:mx-0 sm:px-0"
         >
           <div className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5">
-            {MARCAS_SECTIONS.map((s) => {
+            {sectionsFor(member?.role ?? null).map((s) => {
               const active = isHubLinkActive(s.href, pathname, MARCAS_SECTION_HREFS);
               return (
                 <Link

@@ -26,3 +26,19 @@ export function MarcasGate({ children }: { children: (member: MarcasMember) => R
   }
   return <>{children(member)}</>;
 }
+
+/** The same, for the pages only admins have (money, agenda). */
+export function MarcasAdminGate({ children }: { children: () => React.ReactNode }) {
+  const t = useTranslations("Marcas");
+  return (
+    <MarcasGate>
+      {(member) =>
+        member.role === "admin" ? (
+          children()
+        ) : (
+          <p className="mx-auto max-w-md py-16 text-center text-sm text-muted-foreground">{t("adminOnly")}</p>
+        )
+      }
+    </MarcasGate>
+  );
+}

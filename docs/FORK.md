@@ -20,6 +20,8 @@ keep the next sync cheap.
 | **Marcas** — agency workspace: brands, task board, own team membership (`admin` / `equipo`) | `src/lib/marcas`, `src/components/marcas`, `src/app/(dashboard)/marcas`, `src/hooks/use-marcas-member.ts`; seams in `sidebar.tsx`, `dashboard-shell.tsx`, `middleware.ts` | 059_motib_marcas |
 | **Marcas · Contenido** — the brand's content plan, read live from its "Planificación" sheet and the Drive folders it links | `src/lib/marcas/content`, `src/lib/marcas/google`, `src/components/marcas/content`, `GET /api/marcas/content`; CSP `frame-src` seam in `next.config.ts` | 059_motib_marcas_integrations |
 | **Marcas · Resumen** — dashboard: Instagram planned vs. published per brand and day (last 7 days), tasks due | `src/lib/marcas/instagram`, `src/lib/marcas/summary.ts`, `src/components/marcas/summary`, `/marcas/resumen`, `GET /api/marcas/instagram`, `POST /api/marcas/instagram/sync` + `.github/workflows/marcas-instagram.yml` | 059_motib_marcas_published_instagram |
+| **Marcas · Finanzas** (admins) — plans, what came in, invoices, expenses, the tax cap; month, year and plans views | `src/lib/marcas/finance`, `src/components/marcas/finance`, `/marcas/finanzas`, `GET /api/marcas/finance/dollar` | 074_motib_finance |
+| **Marcas · Agenda** (admins) — one line of time: typed dates plus what other modules already know | `src/lib/marcas/agenda`, `src/components/marcas/agenda`, `/marcas/agenda`; feeds the summary and the morning mail | 074_motib_agenda |
 | **Motib HUB** — the agency team (Marcas members) sees the app as the hub: "MOTIB HUB" wordmark and a sidebar of modules that fold open (MARCAS → Clientes, Tareas; CRM → upstream's whole nav, read from its list, so new upstream sections appear on their own). Client accounts keep upstream's flat nav and "MOTIB CRM" | `src/lib/hub`, `src/components/hub`, `BRAND.hub`, `/marcas/tareas`, `/marcas/contenido` (every brand's content together, same `GET /api/marcas/content` per brand), section list in `src/lib/marcas/sections.ts`; seams in `sidebar.tsx` (nav + wordmark) | — |
 
 ### Marcas in one paragraph
@@ -82,6 +84,28 @@ tries several times and `?claim=1` lets only one through per day.
 
 Both endpoints take the hub key (Bearer), of which only the SHA-256 is
 stored (`marcas_integrations`, id `hub`).
+
+### Finanzas and Agenda
+
+Admin only, by RLS on every table (`supabase/ci/marcas-money-checks.sql`
+asserts it); `sectionsFor(role)` just hides the links. Amounts, clients
+and payment details are never seeded here: a private file loads them.
+
+- **A price belongs to a period.** `marcas_plans` has one row per
+  agreement and price; changing it from a month on closes the row and
+  opens another (`planWithNewPrice`), so past months never move.
+  A `propuesto` plan is shown and never counted.
+- **Issued is not collected.** `marcas_payments` (pesos that came in) and
+  `marcas_invoices` are separate; a month without either is flagged.
+- **The agenda stores only what can't be derived.** Collections,
+  renewals, price adjustments, queues and dated pending items are read
+  from their own modules each time (`agendaEntries`), so they vanish on
+  their own once solved. `agendaNotices` is the subset whose notice
+  window is open and has no other place; the summary and the morning mail
+  both use it, and the mail never carries an amount.
+- `src/lib/marcas/months.ts` holds the month arithmetic, and
+  `src/components/marcas/{fields,form-dialog}.tsx` the dialogs' pieces,
+  for any hub module.
 
 ### Contenido (how the board stays in sync without storing anything)
 
