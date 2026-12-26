@@ -1,8 +1,8 @@
 import type { Currency } from "@/lib/marcas/finance/types";
 
-/** "$1.200.000" or "USD 350"; cents only when there are any. */
+/** "$1.200.000" or "USD 350". Whole pesos: cents are noise at this scale. */
 export function money(amount: number, currency: Currency = "ARS"): string {
-  const digits = Number.isInteger(amount) ? 0 : 2;
+  const digits = currency === "ARS" || Number.isInteger(amount) ? 0 : 2;
   // Argentine format for everyone: these are pesos, whatever the UI language.
   const text = Math.abs(amount).toLocaleString("es-AR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
   return `${amount < 0 ? "−" : ""}${currency === "USD" ? "USD " : "$"}${text}`;

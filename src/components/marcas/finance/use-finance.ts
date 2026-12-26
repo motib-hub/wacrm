@@ -49,14 +49,14 @@ export function useFinance() {
 
   const actions = useMemo(
     () => ({
-      collect: (row: ChargeRow, clientName: string, today: string) =>
+      collect: (row: ChargeRow, clientName: string, today: string, amount: number) =>
         run((db) =>
           api.createPayment(db, {
             plan_id: row.plan.id,
             brand_id: row.plan.brand_id,
             client_name: clientName,
             month: firstDay(row.month),
-            amount_ars: row.expected ?? 0,
+            amount_ars: amount,
             paid_on: today,
             note: null,
           }),

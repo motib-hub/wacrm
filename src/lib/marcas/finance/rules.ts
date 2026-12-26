@@ -38,6 +38,8 @@ export interface ChargeRow {
   month: string;
   /** What should come in, in pesos; null = the dollar is missing. */
   expected: number | null;
+  /** In dollars, converted with an earlier month's rate. */
+  estimated: boolean;
   payment: Payment | null;
   invoices: Invoice[];
   /** It is invoiced, the month has started and no invoice is loaded. */
@@ -58,6 +60,7 @@ export function chargeRows(data: FinanceData, month: string, currentMonth: strin
         plan,
         month,
         expected: toArs(plan.amount, plan.currency, rate),
+        estimated: plan.currency === 'USD' && !hasOwnRate(data.fx, month),
         payment,
         invoices,
         missingInvoice: !proposal && plan.invoiced === true && month <= currentMonth && invoices.length === 0,
@@ -69,6 +72,12 @@ export function chargeRows(data: FinanceData, month: string, currentMonth: strin
 /** Pesos that count for a row: what came in, or what should. */
 export const rowAmount = (row: ChargeRow): number => row.payment?.amount_ars ?? row.expected ?? 0;
 
+const STATE_ORDER: Record<ChargeRow['state'], number> = { pendiente: 0, futuro: 1, cobrado: 2, propuesto: 3 };
+
+/** What needs action first, then the biggest. */
+export const compareRows = (a: ChargeRow, b: ChargeRow): number =>
+  STATE_ORDER[a.state] - STATE_ORDER[b.state] || rowAmount(b) - rowAmount(a);
+
 export const expensesFor = (expenses: Expense[], month: string): Expense[] => expenses.filter((e) => covers(e, month));
 
 export interface MonthTotals {
@@ -77,8 +86,8 @@ export interface MonthTotals {
   collected: number;
   invoiced: number;
   expenses: number;
-  /** Agreed minus expenses: what is left if everyone pays. */
-  left: number;
+  /** Agreed minus expenses, if everyone pays; null = no expense loaded, so nobody knows. */
+  left: number | null;
   /** An amount could not be converted, or an expense is not confirmed. */
   approximate: boolean;
 }
@@ -99,7 +108,7 @@ export function monthTotals(data: FinanceData, month: string, currentMonth: stri
     collected: sum(inMonth.map((p) => p.amount_ars)),
     invoiced: sum(data.invoices.filter((i) => !i.refund && monthOf(i.month) === month).map((i) => i.amount_ars)),
     expenses,
-    left: agreed - expenses,
+    left: out.length > 0 ? agreed - expenses : null,
     approximate: rows.some((r) => !r.payment && r.expected === null) || outArs.includes(null) || out.some((e) => !e.confirmed),
   };
 }

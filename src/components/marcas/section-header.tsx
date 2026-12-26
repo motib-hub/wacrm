@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -19,6 +20,14 @@ export function MarcasSectionHeader({ children }: { children?: React.ReactNode }
   const tHub = useTranslations("Hub");
   const pathname = usePathname();
   const { member } = useMarcasMember();
+  const nav = useRef<HTMLElement>(null);
+  const role = member?.role ?? null;
+
+  // On a phone the last tabs start off screen: bring the current one in.
+  useEffect(() => {
+    const active = nav.current?.querySelector<HTMLElement>("[aria-current]");
+    if (nav.current && active) nav.current.scrollLeft = active.offsetLeft - (nav.current.clientWidth - active.offsetWidth) / 2;
+  }, [pathname, role]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -28,11 +37,12 @@ export function MarcasSectionHeader({ children }: { children?: React.ReactNode }
       </header>
       <div className="flex flex-wrap items-center gap-3">
         <nav
+          ref={nav}
           aria-label={t("title")}
-          className="-mx-4 max-w-[100vw] overflow-x-auto px-4 sm:mx-0 sm:px-0"
+          className="relative -mx-4 max-w-[100vw] overflow-x-auto px-4 sm:mx-0 sm:px-0"
         >
           <div className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5">
-            {sectionsFor(member?.role ?? null).map((s) => {
+            {sectionsFor(role).map((s) => {
               const active = isHubLinkActive(s.href, pathname, MARCAS_SECTION_HREFS);
               return (
                 <Link

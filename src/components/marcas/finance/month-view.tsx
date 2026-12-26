@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { chargeRows, monthTotals, unpaidRows } from "@/lib/marcas/finance/rules";
+import { chargeRows, compareRows, monthTotals, unpaidRows } from "@/lib/marcas/finance/rules";
 import type { FinanceData } from "@/lib/marcas/finance/types";
 import { monthLabel, monthOf, shiftMonth } from "@/lib/marcas/months";
 import type { MarcasBrand } from "@/lib/marcas/types";
@@ -32,7 +32,7 @@ export function MonthView({
   const current = monthOf(today);
   const [month, setMonth] = useState(current);
 
-  const rows = chargeRows(data, month, current);
+  const rows = chargeRows(data, month, current).sort(compareRows);
   const totals = monthTotals(data, month, current);
   const older = unpaidRows(data, current).filter((r) => r.month < month);
   // Income of clients that have no plan here: from before the hub, or former ones.
@@ -64,7 +64,7 @@ export function MonthView({
         <Tile label={t("agreed")} value={money(totals.agreed)} />
         <Tile label={t("collected")} value={money(totals.collected)} hint={pending > 0 ? t("pendingCount", { count: pending }) : undefined} />
         <Tile label={t("expenses")} value={money(totals.expenses)} />
-        <Tile label={t("left")} value={money(totals.left)} hint={totals.approximate ? t("approximate") : t("leftHint")} strong />
+        <Tile label={t("left")} value={totals.left === null ? "—" : money(totals.left)} hint={t(totals.left === null ? "noExpenses" : totals.approximate ? "approximate" : "leftHint")} strong />
       </dl>
 
       {older.length > 0 ? (

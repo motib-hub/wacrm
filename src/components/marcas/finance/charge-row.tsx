@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { chargeMessage } from "@/lib/marcas/finance/message";
-import { rowAmount, type ChargeRow } from "@/lib/marcas/finance/rules";
+import { rowAmount, toArs, type ChargeRow } from "@/lib/marcas/finance/rules";
 import { NumberField, TextField, parseAmount } from "../fields";
 import { money } from "./format";
 import { InvoiceDialog } from "./invoice-dialog";
@@ -48,13 +48,22 @@ export function ChargeRowItem({
   const [message, setMessage] = useState<string | null>(null);
   const [amount, setAmount] = useState(payment ? String(payment.amount_ars) : "");
   const [paidOn, setPaidOn] = useState(payment?.paid_on ?? "");
-  const canCollect = !payment && row.expected !== null && row.state !== "propuesto";
+  const canCollect = !payment && row.state !== "propuesto";
 
   const run = async (action: () => Promise<unknown>) => {
     setBusy(true);
     await action();
     setBusy(false);
   };
+
+  const collect = () =>
+    run(async () => {
+      // No dollar of its own yet: today's is closer to what came in than last month's.
+      const rate = row.estimated ? await fetchTodayRate() : null;
+      const value = (rate === null ? null : toArs(plan.amount, plan.currency, rate)) ?? row.expected;
+      if (value === null) toast.error(t("rateFailed"));
+      else await actions.collect(row, name, today, value);
+    });
 
   const copyMessage = () =>
     run(async () => {
@@ -94,14 +103,14 @@ export function ChargeRowItem({
           </span>
           <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />
         </button>
-        <span className="text-sm font-medium tabular-nums text-foreground">{row.expected === null && !payment ? t("rateMissing") : money(rowAmount(row))}</span>
+        <span className="min-w-24 text-right text-sm font-medium tabular-nums text-foreground">{row.expected === null && !payment ? t("rateMissing") : money(rowAmount(row))}</span>
         {canCollect ? (
-          <Button size="sm" variant="outline" disabled={busy} onClick={() => void run(() => actions.collect(row, name, today))}>
+          <Button size="sm" variant="outline" disabled={busy} onClick={() => void collect()}>
             {busy ? <Loader2 className="size-3.5 animate-spin" /> : null}
             {t("collect")}
           </Button>
         ) : (
-          <span className={cn("rounded-full border px-2.5 py-1 text-xs font-medium", STATE_CHIP[row.state])}>{t(`state.${row.state}`)}</span>
+          <span className={cn("min-w-24 rounded-full border px-2.5 py-1 text-center text-xs font-medium", STATE_CHIP[row.state])}>{t(`state.${row.state}`)}</span>
         )}
       </div>
 

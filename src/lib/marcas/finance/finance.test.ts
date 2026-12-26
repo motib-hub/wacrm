@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { chargeMessage } from './message';
 import {
-  chargeRows, hasSuccessor, missingInvoices, monthTotals, planGaps, planStage, planWithNewPrice, rateFor, taxStatus, unpaidRows, yearGrid,
+  chargeRows, compareRows, hasSuccessor, missingInvoices, monthTotals, planGaps, planStage, planWithNewPrice, rateFor, taxStatus, unpaidRows, yearGrid,
 } from './rules';
 import type { Expense, FinanceData, Invoice, Payment, Plan } from './types';
 
@@ -40,6 +40,19 @@ describe('chargeRows', () => {
     expect(chargeRows(d, '2026-07', NOW).map((r) => r.state)).toEqual(['futuro', 'futuro', 'propuesto']);
     expect(chargeRows(d, '2026-04', NOW)).toEqual([]);
   });
+  it('knows when the pesos come from an earlier dollar', () => {
+    const d = data({ plans: [plan({ amount: 10, currency: 'USD' })], fx: [{ month: '2026-05-01', ars_per_usd: 1500 }] });
+    expect(chargeRows(d, '2026-05', NOW)[0]).toMatchObject({ expected: 15000, estimated: false });
+    expect(chargeRows(d, '2026-06', NOW)[0]).toMatchObject({ expected: 15000, estimated: true });
+  });
+  it('puts what needs action first and proposals last', () => {
+    const paid = plan({ brand_id: 'paid' });
+    const d = data({
+      plans: [plan({ brand_id: 'idea', status: 'propuesto' }), paid, plan({ brand_id: 'small', amount: 1 }), plan({ brand_id: 'big' })],
+      payments: [payment({ plan_id: paid.id })],
+    });
+    expect(chargeRows(d, '2026-06', NOW).sort(compareRows).map((r) => r.plan.brand_id)).toEqual(['big', 'small', 'paid', 'idea']);
+  });
   it('charges a project once and respects the last month of a plan', () => {
     const d = data({ plans: [plan({ kind: 'proyecto' }), plan({ ends_on: '2026-05-01' })] });
     expect(chargeRows(d, '2026-05', NOW)).toHaveLength(2);
@@ -66,6 +79,9 @@ describe('monthTotals', () => {
     expect(monthTotals(d, '2026-06', NOW)).toEqual({
       agreed: 160540, collected: 160040, invoiced: 70, expenses: 3100, left: 157440, approximate: false,
     });
+  });
+  it('does not claim what is left without a single expense loaded', () => {
+    expect(monthTotals(data({ plans: [plan()] }), '2026-06', NOW)).toMatchObject({ agreed: 1000, left: null });
   });
   it('says so when a dollar is missing or an expense is not confirmed', () => {
     expect(monthTotals(data({ plans: [plan({ currency: 'USD' })] }), '2026-06', NOW).approximate).toBe(true);
