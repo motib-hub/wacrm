@@ -25,6 +25,8 @@ export interface MarcasBrand {
   drive_url: string | null;
   notes: string | null;
   sort_order: number;
+  /** The agency's own brand: worked like the rest, but not a client. */
+  own: boolean;
 }
 
 /** Board columns, in display order. */

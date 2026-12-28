@@ -12,6 +12,18 @@ import type { MarcasBrand } from "@/lib/marcas/types";
 import { dayLabel } from "../content/content-style";
 import type { AgendaActions } from "./use-agenda";
 
+/** An entry's title in words, for whoever lists agenda entries. */
+export function useEntryTitle(): (entry: AgendaEntry) => string {
+  const t = useTranslations("Marcas.agenda");
+  const locale = useLocale();
+  return ({ origin, title, month, count }) =>
+    origin === "cobros"
+      ? t("title.cobros", { month: monthLabel(month!, locale), count: count ?? 1 })
+      : origin === "renovacion" || origin === "ajuste" || origin === "cola"
+        ? t(`title.${origin}`, { name: title })
+        : title;
+}
+
 /** Where a derived entry is solved; a typed date is solved right here. */
 const SOLVED_AT: Record<Exclude<AgendaOrigin, "fecha">, string> = {
   pendiente: "/marcas/pendientes",
@@ -36,12 +48,7 @@ export function AgendaRow({
   const locale = useLocale();
   const [busy, setBusy] = useState(false);
   const { origin, row } = entry;
-  const title =
-    origin === "cobros"
-      ? t("title.cobros", { month: monthLabel(entry.month!, locale), count: entry.count ?? 1 })
-      : origin === "renovacion" || origin === "ajuste" || origin === "cola"
-        ? t(`title.${origin}`, { name: entry.title })
-        : entry.title;
+  const title = useEntryTitle()(entry);
 
   return (
     <li className="flex items-start gap-2.5 py-2.5">

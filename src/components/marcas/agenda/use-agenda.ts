@@ -56,7 +56,7 @@ export function useAgenda(today: string) {
   );
 
   const entries = useMemo(() => (sources ? agendaEntries(sources, today) : null), [sources, today]);
-  return { entries, error, actions };
+  return { entries, sources, error, actions };
 }
 
 export type AgendaActions = ReturnType<typeof useAgenda>["actions"];
