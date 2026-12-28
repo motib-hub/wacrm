@@ -3435,6 +3435,56 @@
         "why": "{title}. No news for {days} days.",
         "yes": "Yes, solved"
       }
+    },
+    "file": {
+      "tab": "File",
+      "ownTitle": "Our own brand",
+      "noDates": "No upcoming dates",
+      "forYou": "{count} for you",
+      "fromClient": "{count} from the client",
+      "items": "Pending",
+      "noItems": "Nothing pending.",
+      "more": "{count, plural, =1 {See 1 more} other {See the other #}}",
+      "less": "See less",
+      "copyList": "Copy the list",
+      "copied": "List copied. Read it before sending it.",
+      "copyFailed": "Could not copy.",
+      "plan": "What the plan includes",
+      "noPlan": "No current plan loaded.",
+      "noScope": "What it includes is missing.",
+      "perMonth": "{amount} per month",
+      "fromTo": "From {from} to {to}",
+      "fromOn": "Since {from}, no end date",
+      "proposal": "Proposal, not confirmed",
+      "charges": "Charges",
+      "missingInvoice": "Invoice missing",
+      "invoice": "Invoice {numbers}",
+      "withoutInvoice": "No invoice",
+      "goFinance": "Go to Finance",
+      "documents": "Current documents",
+      "noDocuments": "No documents loaded yet.",
+      "open": "Open",
+      "openNamed": "Open {name}",
+      "onMac": "On the Mac",
+      "accesses": "Accesses",
+      "accessesHint": "Who holds what. Never passwords.",
+      "noAccesses": "No accesses loaded yet.",
+      "showReady": "{count, plural, =1 {See the one that is ready} other {See the # that are ready}}",
+      "hideReady": "Hide the ready ones",
+      "seenOn": "seen on {date}",
+      "owner": {
+        "admin": "For you",
+        "claude": "For Claude",
+        "equipo": "For the team",
+        "cliente": "From the client"
+      },
+      "state": {
+        "listo": "Ready",
+        "falta": "Missing",
+        "sin_verificar": "Not verified"
+      },
+      "dates": "Upcoming dates",
+      "goAgenda": "Go to Agenda"
     }
   },
   "Hub": {

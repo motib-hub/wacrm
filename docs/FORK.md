@@ -23,6 +23,7 @@ keep the next sync cheap.
 | **Marcas · Finanzas** (admins) — plans, what came in, invoices, expenses, the tax cap; month, year and plans views | `src/lib/marcas/finance`, `src/components/marcas/finance`, `/marcas/finanzas`, `GET /api/marcas/finance/dollar` | 074_motib_finance |
 | **Marcas · Agenda** (admins) — one line of time: typed dates plus what other modules already know | `src/lib/marcas/agenda`, `src/components/marcas/agenda`, `/marcas/agenda`; feeds the summary and the morning mail | 074_motib_agenda |
 | **Marcas · La app te pregunta** (admins) — what is missing or doesn't add up, asked on the summary and answered with one tap | `src/lib/marcas/questions`, `src/components/marcas/questions`; counted in the morning mail | 074_motib_questions |
+| **Marcas · Clientes and each brand's file** — covers, the agency's own brand apart (`own`), what is pending, plan, charges (admins), current documents and who holds each access | `src/lib/marcas/file`, `src/components/marcas/file` | 074_motib_brand_file |
 | **Motib HUB** — the agency team (Marcas members) sees the app as the hub: "MOTIB HUB" wordmark and a sidebar of modules that fold open (MARCAS → Clientes, Tareas; CRM → upstream's whole nav, read from its list, so new upstream sections appear on their own). Client accounts keep upstream's flat nav and "MOTIB CRM" | `src/lib/hub`, `src/components/hub`, `BRAND.hub`, `/marcas/tareas`, `/marcas/contenido` (every brand's content together, same `GET /api/marcas/content` per brand), section list in `src/lib/marcas/sections.ts`; seams in `sidebar.tsx` (nav + wordmark) | — |
 
 ### Marcas in one paragraph
@@ -125,6 +126,16 @@ when its reason does, whoever fixed it.
 - Every answer can be undone from its toast. To add a question: a kind in
   `types.ts`, its rule and `SNOOZE_DAYS` in `rules.ts`, its text and
   choices in `question-row.tsx`.
+
+### The brand's file (Ficha)
+
+- Covers, documents and accesses are rows (`marcas_brand_covers`,
+  `marcas_brand_entries`), never files here: this repo is public.
+- **Never a password**: an access says who holds it and when it was last
+  seen. Not checked is `sin_verificar`, not `falta`.
+- Anything with a price is `admin_only`: RLS hides it from the team.
+- Pending items, dates and money are read from their own modules and
+  changed there.
 
 ### Contenido (how the board stays in sync without storing anything)
 

@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
 import { openTaskCounts } from "@/lib/marcas/board";
 import type { MarcasMember } from "@/lib/marcas/types";
-import { BrandCard } from "./brand-card";
+import { BrandGrid } from "./file/brand-grid";
 import { MarcasSectionHeader } from "./section-header";
 import { TaskBoard } from "./task-board";
 import { useMarcasTasks } from "./use-marcas-tasks";
@@ -59,16 +59,7 @@ export function MarcasOverview({ member, view }: { member: MarcasMember; view: M
         brands!.length === 0 ? (
           <p className="py-10 text-sm text-muted-foreground">{t("empty")}</p>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {brands!.map((brand) => (
-              <BrandCard
-                key={brand.id}
-                brand={brand}
-                counts={counts.get(brand.id)}
-                showVisibility={member.role === "admin"}
-              />
-            ))}
-          </div>
+          <BrandGrid brands={brands!} counts={counts} isAdmin={member.role === "admin"} />
         )
       ) : (
         <TaskBoard

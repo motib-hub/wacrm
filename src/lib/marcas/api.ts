@@ -15,7 +15,7 @@ import type {
  */
 
 const BRAND_COLUMNS =
-  'id, name, color, tagline, contact_name, team_visible, sheet_url, drive_url, notes, sort_order';
+  'id, name, color, tagline, contact_name, team_visible, sheet_url, drive_url, notes, sort_order, own';
 const TASK_COLUMNS =
   'id, brand_id, title, status, assignee_id, due_date, created_at, updated_at, done_at';
 

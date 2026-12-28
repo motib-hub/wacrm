@@ -6,5 +6,5 @@ import { BrandWorkspace } from "@/components/marcas/brand-workspace";
 
 export default function MarcasBrandPage() {
   const { id } = useParams<{ id: string }>();
-  return <MarcasGate>{() => <BrandWorkspace brandId={id} />}</MarcasGate>;
+  return <MarcasGate>{(member) => <BrandWorkspace key={id} brandId={id} isAdmin={member.role === "admin"} />}</MarcasGate>;
 }

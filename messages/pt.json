@@ -3435,6 +3435,56 @@
         "why": "{title}. Sem novidades há {days} dias.",
         "yes": "Sim, resolvido"
       }
+    },
+    "file": {
+      "tab": "Ficha",
+      "ownTitle": "Nossa marca",
+      "noDates": "Sem datas próximas",
+      "forYou": "{count} para você",
+      "fromClient": "{count} do cliente",
+      "items": "Pendências",
+      "noItems": "Nada pendente.",
+      "more": "{count, plural, =1 {Ver mais 1} other {Ver os outros #}}",
+      "less": "Ver menos",
+      "copyList": "Copiar a lista",
+      "copied": "Lista copiada. Revise antes de enviar.",
+      "copyFailed": "Não foi possível copiar.",
+      "plan": "O que o plano inclui",
+      "noPlan": "Não há plano vigente carregado.",
+      "noScope": "Falta carregar o que inclui.",
+      "perMonth": "{amount} por mês",
+      "fromTo": "De {from} a {to}",
+      "fromOn": "Desde {from}, sem data de término",
+      "proposal": "Proposta, sem confirmar",
+      "charges": "Cobranças",
+      "missingInvoice": "Falta a nota fiscal",
+      "invoice": "Nota fiscal {numbers}",
+      "withoutInvoice": "Sem nota fiscal",
+      "goFinance": "Ir para Finanças",
+      "documents": "Documentos vigentes",
+      "noDocuments": "Ainda não há documentos carregados.",
+      "open": "Abrir",
+      "openNamed": "Abrir {name}",
+      "onMac": "No Mac",
+      "accesses": "Acessos",
+      "accessesHint": "Quem tem o quê. Nunca senhas.",
+      "noAccesses": "Ainda não há acessos carregados.",
+      "showReady": "{count, plural, =1 {Ver o que está pronto} other {Ver os # prontos}}",
+      "hideReady": "Ocultar os prontos",
+      "seenOn": "visto em {date}",
+      "owner": {
+        "admin": "Para você",
+        "claude": "Para o Claude",
+        "equipo": "Para a equipe",
+        "cliente": "Do cliente"
+      },
+      "state": {
+        "listo": "Pronto",
+        "falta": "Falta",
+        "sin_verificar": "Não verificado"
+      },
+      "dates": "Próximas datas",
+      "goAgenda": "Ir para a Agenda"
     }
   },
   "Hub": {

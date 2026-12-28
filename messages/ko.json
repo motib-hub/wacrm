@@ -3435,6 +3435,56 @@
         "why": "{title}. {days}일째 소식이 없습니다.",
         "yes": "네, 해결됨"
       }
+    },
+    "file": {
+      "tab": "파일",
+      "ownTitle": "우리 브랜드",
+      "noDates": "예정된 날짜 없음",
+      "forYou": "내 할 일 {count}개",
+      "fromClient": "고객 대기 {count}개",
+      "items": "대기 중",
+      "noItems": "대기 중인 항목이 없습니다.",
+      "more": "{count, plural, other {나머지 #개 보기}}",
+      "less": "접기",
+      "copyList": "목록 복사",
+      "copied": "목록을 복사했습니다. 보내기 전에 확인하세요.",
+      "copyFailed": "복사하지 못했습니다.",
+      "plan": "플랜 포함 내용",
+      "noPlan": "현재 플랜이 없습니다.",
+      "noScope": "포함 내용이 입력되지 않았습니다.",
+      "perMonth": "월 {amount}",
+      "fromTo": "{from} ~ {to}",
+      "fromOn": "{from}부터, 종료일 없음",
+      "proposal": "제안, 미확정",
+      "charges": "청구 내역",
+      "missingInvoice": "계산서 누락",
+      "invoice": "계산서 {numbers}",
+      "withoutInvoice": "계산서 없음",
+      "goFinance": "재무로 이동",
+      "documents": "현재 문서",
+      "noDocuments": "아직 등록된 문서가 없습니다.",
+      "open": "열기",
+      "openNamed": "{name} 열기",
+      "onMac": "Mac에 있음",
+      "accesses": "접근 권한",
+      "accessesHint": "누가 무엇을 가지고 있는지. 비밀번호는 절대 저장하지 않습니다.",
+      "noAccesses": "아직 등록된 접근 권한이 없습니다.",
+      "showReady": "{count, plural, other {준비된 #개 보기}}",
+      "hideReady": "준비된 항목 숨기기",
+      "seenOn": "{date} 확인",
+      "owner": {
+        "admin": "나",
+        "claude": "Claude",
+        "equipo": "팀",
+        "cliente": "고객"
+      },
+      "state": {
+        "listo": "준비됨",
+        "falta": "누락",
+        "sin_verificar": "미확인"
+      },
+      "dates": "예정된 날짜",
+      "goAgenda": "일정으로 이동"
     }
   },
   "Hub": {

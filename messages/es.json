@@ -3435,6 +3435,56 @@
         "why": "{title}. Sin novedades hace {days} días.",
         "yes": "Sí, resuelto"
       }
+    },
+    "file": {
+      "tab": "Ficha",
+      "ownTitle": "Nuestra marca",
+      "noDates": "Sin fechas próximas",
+      "forYou": "{count} para vos",
+      "fromClient": "{count} del cliente",
+      "items": "Pendientes",
+      "noItems": "No hay nada pendiente.",
+      "more": "{count, plural, =1 {Ver 1 más} other {Ver los otros #}}",
+      "less": "Ver menos",
+      "copyList": "Copiar la lista",
+      "copied": "Lista copiada. Revisala antes de mandarla.",
+      "copyFailed": "No se pudo copiar.",
+      "plan": "Qué incluye el plan",
+      "noPlan": "No hay un plan vigente cargado.",
+      "noScope": "Falta cargar qué incluye.",
+      "perMonth": "{amount} por mes",
+      "fromTo": "De {from} a {to}",
+      "fromOn": "Desde {from}, sin fecha de fin",
+      "proposal": "Propuesta, sin confirmar",
+      "charges": "Cobros",
+      "missingInvoice": "Falta la factura",
+      "invoice": "Factura {numbers}",
+      "withoutInvoice": "Sin factura",
+      "goFinance": "Ir a Finanzas",
+      "documents": "Documentos vigentes",
+      "noDocuments": "Todavía no hay documentos cargados.",
+      "open": "Abrir",
+      "openNamed": "Abrir {name}",
+      "onMac": "En la Mac",
+      "accesses": "Accesos",
+      "accessesHint": "Quién tiene qué. Nunca contraseñas.",
+      "noAccesses": "Todavía no hay accesos cargados.",
+      "showReady": "{count, plural, =1 {Ver el que está listo} other {Ver los # listos}}",
+      "hideReady": "Ocultar los listos",
+      "seenOn": "visto el {date}",
+      "owner": {
+        "admin": "Para vos",
+        "claude": "Para Claude",
+        "equipo": "Para el equipo",
+        "cliente": "Del cliente"
+      },
+      "state": {
+        "listo": "Listo",
+        "falta": "Falta",
+        "sin_verificar": "Sin verificar"
+      },
+      "dates": "Próximas fechas",
+      "goAgenda": "Ir a la Agenda"
     }
   },
   "Hub": {
