@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { InvoiceInput } from "@/lib/marcas/finance/types";
-import { firstDay } from "@/lib/marcas/months";
+import { firstDay, monthLabel } from "@/lib/marcas/months";
 import { NumberField, TextField, parseAmount } from "../fields";
 import { FormDialog } from "../form-dialog";
 
@@ -26,6 +26,7 @@ export function InvoiceDialog({
   onClose: () => void;
 }) {
   const t = useTranslations("Marcas.finance");
+  const locale = useLocale();
   const [number, setNumber] = useState("");
   const [amount, setAmount] = useState(String(suggested));
   const [issuedOn, setIssuedOn] = useState(today);
@@ -34,7 +35,7 @@ export function InvoiceDialog({
 
   return (
     <FormDialog
-      title={t("invoiceTitle", { client: clientName })}
+      title={t("invoiceTitle", { client: clientName, month: monthLabel(month, locale) })}
       canSave={value !== null && Boolean(issuedOn) && (parsedNumber === null || (Number.isInteger(parsedNumber) && parsedNumber > 0))}
       onClose={onClose}
       onSave={() =>

@@ -3270,7 +3270,7 @@
       "copyFailed": "복사하지 못했습니다. 텍스트를 선택해 복사하세요",
       "addInvoice": "청구서 등록",
       "invoiceLine": "청구서 {number}, {amount}",
-      "invoiceTitle": "{client} 청구서",
+      "invoiceTitle": "{client} 청구서, {month}",
       "invoiceHint": "ARCA에서 이미 발행한 청구서를 기록합니다. 여기서 발행되지는 않습니다.",
       "invoiceNumber": "번호",
       "amountArs": "페소 금액",
@@ -3381,6 +3381,60 @@
       },
       "noticesTitle": "확인할 일",
       "seeAll": "일정 보기"
+    },
+    "questions": {
+      "title": "앱이 묻습니다",
+      "hint": "빠진 정보를 찾았습니다. 한 번 누르면 저장됩니다.",
+      "undo": "실행 취소",
+      "saved": "저장했습니다",
+      "savedLater": "{days}일 후에 다시 물어봅니다",
+      "savedItem": "저장했습니다: 할 일에 추가됨",
+      "later": "나중에",
+      "notYet": "아직",
+      "other": "다른 경우",
+      "more": "{count, plural, other {나머지 #개 보기}}",
+      "less": "접기",
+      "cobro": {
+        "ask": "{client}: {month} 결제가 들어왔나요?",
+        "why": "“{plan}”, {amount}. 아직 수금으로 표시되지 않았습니다.",
+        "yes": "결제함",
+        "saved": "수금: {amount}",
+        "noRate": "오늘 환율을 읽지 못했습니다. 재무에서 입력하세요."
+      },
+      "propuesta": {
+        "ask": "{client}: “{plan}” 제안을 수락했나요?",
+        "why": "{month}부터 {amount}. 확인하기 전에는 합계에 포함되지 않습니다.",
+        "yes": "수락함"
+      },
+      "factura": {
+        "ask": "{count, plural, other {{client}: {months} 청구서를 발행했나요?}}",
+        "why": "청구서를 발행하는 고객인데 등록된 것이 없습니다.",
+        "add": "네, 입력할게요",
+        "todo": "아직 발행 전",
+        "none": "{count, plural, other {해당 월은 청구서 없음}}",
+        "item": "{count, plural, other {{client}: {months} 청구서 발행}}"
+      },
+      "facturado": {
+        "ask": "{client}에 청구서를 발행하나요?",
+        "why": "누락 시 알려야 하는지 판단하는 데 필요합니다.",
+        "yes": "네",
+        "no": "아니요, 청구서 없음"
+      },
+      "fin": {
+        "ask": "{client}: “{plan}”은 언제까지인가요?",
+        "why": "한 달 전에 갱신 논의를 알려 드립니다.",
+        "open": "종료일 없음"
+      },
+      "gasto": {
+        "ask": "{name}: 지금도 {amount}인가요?",
+        "why": "마지막으로 기록된 값이며 확인되지 않았습니다.",
+        "yes": "그대로"
+      },
+      "cliente": {
+        "ask": "{client}에서 답이 왔나요?",
+        "why": "{title}. {days}일째 소식이 없습니다.",
+        "yes": "네, 해결됨"
+      }
     }
   },
   "Hub": {

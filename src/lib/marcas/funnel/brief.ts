@@ -16,6 +16,8 @@ export interface BriefInput {
   signals: SignalStatus[];
   /** Dates whose notice is open (agenda/rules.ts, agendaNotices). */
   agenda?: AgendaEntry[];
+  /** How many things the hub is asking (questions/rules.ts). Only the number: they can carry amounts. */
+  questions?: number;
   brandNames: Map<string, string>;
   hubUrl: string;
   now: Date;
@@ -47,7 +49,7 @@ function capped(lines: string[], max: number): string[] {
   return lines.length > max ? [...lines.slice(0, max), `y ${lines.length - max} más en el hub`] : lines;
 }
 
-export function buildBrief({ items, tasks, signals, agenda = [], brandNames, hubUrl, now }: BriefInput): Brief {
+export function buildBrief({ items, tasks, signals, agenda = [], questions = 0, brandNames, hubUrl, now }: BriefInput): Brief {
   const today = argentinaDate(now);
   const isMonday = new Date(`${today}T12:00:00Z`).getUTCDay() === 1;
   const withBrand = (title: string, brandId: string | null) =>
@@ -68,6 +70,7 @@ export function buildBrief({ items, tasks, signals, agenda = [], brandNames, hub
 
   const sections: Section[] = [
     { title: 'Para vos hoy', lines: focus.map((i) => withBrand(i.title, i.brand_id)) },
+    { title: 'La app te pregunta', lines: questions > 0 ? [`${plural(questions, 'dato', 'datos')} por confirmar, con un toque en el Resumen`] : [] },
     { title: 'Roto o cortado', lines: capped(broken, BROKEN_MAX) },
     { title: 'Vence', lines: capped(due, DUE_MAX) },
     {

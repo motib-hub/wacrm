@@ -22,6 +22,7 @@ keep the next sync cheap.
 | **Marcas · Resumen** — dashboard: Instagram planned vs. published per brand and day (last 7 days), tasks due | `src/lib/marcas/instagram`, `src/lib/marcas/summary.ts`, `src/components/marcas/summary`, `/marcas/resumen`, `GET /api/marcas/instagram`, `POST /api/marcas/instagram/sync` + `.github/workflows/marcas-instagram.yml` | 059_motib_marcas_published_instagram |
 | **Marcas · Finanzas** (admins) — plans, what came in, invoices, expenses, the tax cap; month, year and plans views | `src/lib/marcas/finance`, `src/components/marcas/finance`, `/marcas/finanzas`, `GET /api/marcas/finance/dollar` | 074_motib_finance |
 | **Marcas · Agenda** (admins) — one line of time: typed dates plus what other modules already know | `src/lib/marcas/agenda`, `src/components/marcas/agenda`, `/marcas/agenda`; feeds the summary and the morning mail | 074_motib_agenda |
+| **Marcas · La app te pregunta** (admins) — what is missing or doesn't add up, asked on the summary and answered with one tap | `src/lib/marcas/questions`, `src/components/marcas/questions`; counted in the morning mail | 074_motib_questions |
 | **Motib HUB** — the agency team (Marcas members) sees the app as the hub: "MOTIB HUB" wordmark and a sidebar of modules that fold open (MARCAS → Clientes, Tareas; CRM → upstream's whole nav, read from its list, so new upstream sections appear on their own). Client accounts keep upstream's flat nav and "MOTIB CRM" | `src/lib/hub`, `src/components/hub`, `BRAND.hub`, `/marcas/tareas`, `/marcas/contenido` (every brand's content together, same `GET /api/marcas/content` per brand), section list in `src/lib/marcas/sections.ts`; seams in `sidebar.tsx` (nav + wordmark) | — |
 
 ### Marcas in one paragraph
@@ -106,6 +107,24 @@ and payment details are never seeded here: a private file loads them.
 - `src/lib/marcas/months.ts` holds the month arithmetic, and
   `src/components/marcas/{fields,form-dialog}.tsx` the dialogs' pieces,
   for any hub module.
+
+### La app te pregunta (questions)
+
+`openQuestions` crosses plans, payments, invoices, expenses and pending
+items, and asks only for what is missing: who paid, whether a proposal
+was accepted, a month without its invoice, a plan without an end, a
+client that went quiet. Nothing about a question is stored; it goes away
+when its reason does, whoever fixed it.
+
+- **An answer writes the data it is about** (the payment, the plan, the
+  pending item). `marcas_answers` keeps only what leaves no other trace:
+  "not yet" and "later" (`ask_again_on`), and settled ones (`NULL`).
+- **A month said to have no invoice** stops being flagged everywhere:
+  whoever reads finance to show missing invoices goes through
+  `withWaivedInvoices`.
+- Every answer can be undone from its toast. To add a question: a kind in
+  `types.ts`, its rule and `SNOOZE_DAYS` in `rules.ts`, its text and
+  choices in `question-row.tsx`.
 
 ### Contenido (how the board stays in sync without storing anything)
 
