@@ -3488,6 +3488,17 @@
     }
   },
   "Hub": {
+    "auth": {
+      "greeting": "<lead>Hello again,</lead> shall we?",
+      "emailPlaceholder": "name@company.com",
+      "passwordPlaceholder": "Your password",
+      "show": "Show",
+      "hide": "Hide",
+      "enter": "Sign in",
+      "entering": "Signing in...",
+      "forgot": "Forgot my password",
+      "badCredentials": "The email or password doesn't match. Try again."
+    },
     "group": {
       "marcas": "Brands",
       "crm": "CRM"

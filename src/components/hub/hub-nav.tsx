@@ -101,8 +101,11 @@ export function HubNav({ crmItems, pathname, totalUnread, unreadNotifications }:
       {groups.map((group) => {
         const hrefs = group.items.map((i) => i.href);
         const hasActive = hrefs.some((h) => isHubLinkActive(h, pathname, hrefs));
-        // A folded module still opens when you are inside it.
-        const open = !collapsed.has(group.key) || hasActive;
+        // Folding always wins, even on a page of this module: signing in
+        // lands on one, so forcing it open made the CRM impossible to fold.
+        // Its header keeps the "you are here" color and the unread dot.
+        const open = !collapsed.has(group.key);
+        const hidesUnread = !open && totalUnread > 0 && hrefs.includes("/inbox");
         const GroupIcon = GROUP_ICON[group.key];
         const listId = `hub-group-${group.key}`;
 
@@ -113,10 +116,20 @@ export function HubNav({ crmItems, pathname, totalUnread, unreadNotifications }:
               onClick={() => toggle(group.key)}
               aria-expanded={open}
               aria-controls={listId}
-              className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground"
+              className={cn(
+                "flex w-full items-center gap-2 rounded-md px-3 py-2 text-[11px] font-semibold uppercase tracking-wider transition-colors",
+                !open && hasActive ? "text-primary" : "text-muted-foreground hover:text-foreground",
+              )}
             >
               <GroupIcon className="h-3.5 w-3.5" />
               <span className="flex-1 text-left">{tHub(`group.${group.key}`)}</span>
+              {hidesUnread ? (
+                <span
+                  role="img"
+                  aria-label={tSidebar("unreadConversations", { count: totalUnread })}
+                  className="h-2 w-2 rounded-full bg-primary"
+                />
+              ) : null}
               <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", !open && "-rotate-90")} />
             </button>
 

@@ -1,5 +1,6 @@
 import { getRequestConfig } from 'next-intl/server';
 import { applyBrandToMessages } from '@/lib/i18n/brand-messages';
+import { applyAuthCopy } from '@/lib/i18n/auth-copy';
 
 const SUPPORTED_LOCALES = ['en', 'pt', 'es', 'ko'] as const;
 
@@ -24,6 +25,6 @@ export default getRequestConfig(async () => {
 
   return {
     locale,
-    messages: applyBrandToMessages(messages)
+    messages: applyAuthCopy(applyBrandToMessages(messages), locale)
   };
 });
