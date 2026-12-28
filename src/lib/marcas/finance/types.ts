@@ -84,6 +84,8 @@ export interface FinanceData {
   expenses: Expense[];
   fx: FxRate[];
   settings: FinanceSettings;
+  /** "brand:2026-07": months someone said have no invoice (questions/rules.ts). */
+  waivedInvoices?: string[];
 }
 
 export type PlanInput = Omit<Plan, 'id'>;

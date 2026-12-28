@@ -7,11 +7,11 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { chargeMessage } from "@/lib/marcas/finance/message";
-import { rowAmount, toArs, type ChargeRow } from "@/lib/marcas/finance/rules";
+import { rowAmount, type ChargeRow } from "@/lib/marcas/finance/rules";
 import { NumberField, TextField, parseAmount } from "../fields";
 import { money } from "./format";
 import { InvoiceDialog } from "./invoice-dialog";
-import { fetchTodayRate, type FinanceActions } from "./use-finance";
+import { amountToCollect, fetchTodayRate, type FinanceActions } from "./use-finance";
 
 const STATE_CHIP: Record<ChargeRow["state"], string> = {
   cobrado: "border-primary/40 bg-primary/10 text-primary",
@@ -58,9 +58,7 @@ export function ChargeRowItem({
 
   const collect = () =>
     run(async () => {
-      // No dollar of its own yet: today's is closer to what came in than last month's.
-      const rate = row.estimated ? await fetchTodayRate() : null;
-      const value = (rate === null ? null : toArs(plan.amount, plan.currency, rate)) ?? row.expected;
+      const value = await amountToCollect(row);
       if (value === null) toast.error(t("rateFailed"));
       else await actions.collect(row, name, today, value);
     });

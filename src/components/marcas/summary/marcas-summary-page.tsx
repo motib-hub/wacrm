@@ -15,6 +15,7 @@ import { dayLabel } from "../content/content-style";
 import { CaptureBox } from "../funnel/capture-box";
 import { FunnelRow } from "../funnel/funnel-row";
 import { useFunnel, useOwnerLabels } from "../funnel/use-funnel";
+import { QuestionsPanel } from "../questions/questions-panel";
 import { InstagramGrid } from "./instagram-grid";
 import { useMarcasSummary } from "./use-marcas-summary";
 
@@ -89,6 +90,8 @@ function SummaryBody({ brands, members, isAdmin }: { brands: MarcasBrand[]; memb
           />
         ))}
       </Panel>
+
+      {isAdmin ? <QuestionsPanel items={funnel.items} brandsById={brandsById} today={s.today} reloadItems={funnel.reload} /> : null}
 
       {isAdmin ? <AgendaNotices brandsById={brandsById} today={s.today} /> : null}
 

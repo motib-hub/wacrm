@@ -30,12 +30,12 @@ export function sameDayNextMonth(date: string, by = 1): string {
   return `${month}-${String(Math.min(Number(date.slice(8, 10)), last)).padStart(2, '0')}`;
 }
 
-/** "diciembre de 2026", in the reader's language. */
-export function monthLabel(month: string, locale: string, style: 'long' | 'short' = 'long'): string {
+/** "diciembre de 2026" (long), "diciembre" (name) or "dic" (short), in the reader's language. */
+export function monthLabel(month: string, locale: string, style: 'long' | 'name' | 'short' = 'long'): string {
   const [y, m] = month.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString(locale, {
     timeZone: 'UTC',
-    month: style,
+    month: style === 'short' ? 'short' : 'long',
     ...(style === 'long' ? { year: 'numeric' as const } : {}),
   });
 }

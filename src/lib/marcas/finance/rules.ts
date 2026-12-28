@@ -42,7 +42,7 @@ export interface ChargeRow {
   estimated: boolean;
   payment: Payment | null;
   invoices: Invoice[];
-  /** It is invoiced, the month has started and no invoice is loaded. */
+  /** It is invoiced, the month has started, no invoice is loaded and nobody said there is none. */
   missingInvoice: boolean;
   state: 'propuesto' | 'cobrado' | 'pendiente' | 'futuro';
 }
@@ -63,7 +63,9 @@ export function chargeRows(data: FinanceData, month: string, currentMonth: strin
         estimated: plan.currency === 'USD' && !hasOwnRate(data.fx, month),
         payment,
         invoices,
-        missingInvoice: !proposal && plan.invoiced === true && month <= currentMonth && invoices.length === 0,
+        missingInvoice:
+          !proposal && plan.invoiced === true && month <= currentMonth && invoices.length === 0 &&
+          !data.waivedInvoices?.includes(`${plan.brand_id}:${month}`),
         state: payment ? 'cobrado' : proposal ? 'propuesto' : month > currentMonth ? 'futuro' : 'pendiente',
       } satisfies ChargeRow;
     });

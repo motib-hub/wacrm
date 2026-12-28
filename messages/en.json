@@ -3270,7 +3270,7 @@
       "copyFailed": "Couldn't copy: select the text and copy it",
       "addInvoice": "Load invoice",
       "invoiceLine": "Invoice {number}, {amount}",
-      "invoiceTitle": "Invoice for {client}",
+      "invoiceTitle": "Invoice for {client}, {month}",
       "invoiceHint": "Write down an invoice you already issued in ARCA. This doesn't issue it.",
       "invoiceNumber": "Number",
       "amountArs": "Amount in pesos",
@@ -3381,6 +3381,60 @@
       },
       "noticesTitle": "Worth your attention",
       "seeAll": "See the agenda"
+    },
+    "questions": {
+      "title": "The app asks you",
+      "hint": "It found missing details. One tap answers and saves it.",
+      "undo": "Undo",
+      "saved": "Noted",
+      "savedLater": "I'll ask again in {days} days",
+      "savedItem": "Noted: it's in Pending",
+      "later": "Later",
+      "notYet": "Not yet",
+      "other": "Something else",
+      "more": "{count, plural, =1 {See the other one} other {See the other #}}",
+      "less": "See less",
+      "cobro": {
+        "ask": "Did {client} pay for {month}?",
+        "why": "“{plan}”, {amount}. Nobody marked it as collected.",
+        "yes": "Paid",
+        "saved": "Collected: {amount}",
+        "noRate": "Couldn't read today's dollar. Enter it in Finance."
+      },
+      "propuesta": {
+        "ask": "Did {client} accept “{plan}”?",
+        "why": "{amount} from {month}. It doesn't count in the totals until you confirm it.",
+        "yes": "Accepted"
+      },
+      "factura": {
+        "ask": "{count, plural, =1 {Was {client}'s invoice for {months} issued?} other {Were {client}'s invoices for {months} issued?}}",
+        "why": "This client is invoiced and none is loaded.",
+        "add": "Yes, I'll enter it",
+        "todo": "Still to do",
+        "none": "{count, plural, =1 {No invoice that month} other {No invoice those months}}",
+        "item": "{count, plural, =1 {Issue {client}'s invoice for {months}} other {Issue {client}'s invoices for {months}}}"
+      },
+      "facturado": {
+        "ask": "Do you invoice {client}?",
+        "why": "So the app knows whether to warn you when one is missing.",
+        "yes": "Yes",
+        "no": "No invoice"
+      },
+      "fin": {
+        "ask": "Until when does {client}'s “{plan}” run?",
+        "why": "A month before, it reminds you to talk about the renewal.",
+        "open": "No end date"
+      },
+      "gasto": {
+        "ask": "Is {name} still {amount}?",
+        "why": "It's the last figure on record and nobody confirmed it.",
+        "yes": "Still the same"
+      },
+      "cliente": {
+        "ask": "Has {client} answered yet?",
+        "why": "{title}. No news for {days} days.",
+        "yes": "Yes, solved"
+      }
     }
   },
   "Hub": {

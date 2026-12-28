@@ -16,7 +16,8 @@ import { useAgenda } from "./use-agenda";
 export function AgendaNotices({ brandsById, today }: { brandsById: Map<string, MarcasBrand>; today: string }) {
   const t = useTranslations("Marcas.agenda");
   const { entries, actions } = useAgenda(today);
-  const notices = agendaNotices(entries ?? []);
+  // What is left to collect is asked client by client, right above (questions/).
+  const notices = agendaNotices(entries ?? []).filter((e) => e.origin !== "cobros");
   if (notices.length === 0) return null;
 
   return (

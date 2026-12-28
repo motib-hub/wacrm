@@ -3270,7 +3270,7 @@
       "copyFailed": "No se pudo copiar: seleccioná el texto y copialo",
       "addInvoice": "Cargar factura",
       "invoiceLine": "Factura {number}, {amount}",
-      "invoiceTitle": "Factura de {client}",
+      "invoiceTitle": "Factura de {client}, {month}",
       "invoiceHint": "Anotá una factura que ya emitiste en ARCA. Desde acá no se emite.",
       "invoiceNumber": "Número",
       "amountArs": "Monto en pesos",
@@ -3381,6 +3381,60 @@
       },
       "noticesTitle": "Para tener en cuenta",
       "seeAll": "Ver la agenda"
+    },
+    "questions": {
+      "title": "La app te pregunta",
+      "hint": "Encontró datos que faltan. Respondés con un toque y queda cargado.",
+      "undo": "Deshacer",
+      "saved": "Anotado",
+      "savedLater": "Te vuelvo a preguntar en {days} días",
+      "savedItem": "Anotado: quedó en Pendientes",
+      "later": "Más tarde",
+      "notYet": "Todavía no",
+      "other": "Es otra cosa",
+      "more": "{count, plural, =1 {Ver la otra} other {Ver las otras #}}",
+      "less": "Ver menos",
+      "cobro": {
+        "ask": "¿{client} pagó {month}?",
+        "why": "«{plan}», {amount}. Nadie lo marcó como cobrado.",
+        "yes": "Pagó",
+        "saved": "Cobrado: {amount}",
+        "noRate": "No se pudo leer el dólar de hoy. Cargalo en Finanzas."
+      },
+      "propuesta": {
+        "ask": "¿{client} aceptó «{plan}»?",
+        "why": "{amount} desde {month}. Hasta que lo confirmes, no cuenta en los totales.",
+        "yes": "Aceptó"
+      },
+      "factura": {
+        "ask": "{count, plural, =1 {¿Se hizo la factura de {client} de {months}?} other {¿Se hicieron las facturas de {client} de {months}?}}",
+        "why": "A este cliente se le factura y no hay ninguna cargada.",
+        "add": "Sí, la cargo",
+        "todo": "Falta hacerla",
+        "none": "{count, plural, =1 {Ese mes va sin factura} other {Esos meses van sin factura}}",
+        "item": "{count, plural, =1 {Hacer la factura de {client} de {months}} other {Hacer las facturas de {client} de {months}}}"
+      },
+      "facturado": {
+        "ask": "¿A {client} le hacés factura?",
+        "why": "Así la app sabe si tiene que avisarte cuando falta una.",
+        "yes": "Sí",
+        "no": "No, va sin factura"
+      },
+      "fin": {
+        "ask": "¿Hasta cuándo va «{plan}» de {client}?",
+        "why": "Un mes antes te avisa que hay que hablar la renovación.",
+        "open": "Sin fecha de fin"
+      },
+      "gasto": {
+        "ask": "¿{name} sigue en {amount}?",
+        "why": "Es el último dato que hay y está sin confirmar.",
+        "yes": "Sigue igual"
+      },
+      "cliente": {
+        "ask": "¿{client} ya respondió?",
+        "why": "{title}. Sin novedades hace {days} días.",
+        "yes": "Sí, resuelto"
+      }
     }
   },
   "Hub": {

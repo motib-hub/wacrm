@@ -5,9 +5,11 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import * as api from "@/lib/marcas/finance/api";
-import { planWithNewPrice, type ChargeRow } from "@/lib/marcas/finance/rules";
+import { planWithNewPrice, toArs, type ChargeRow } from "@/lib/marcas/finance/rules";
 import type { ExpenseInput, FinanceData, FinanceSettings, InvoiceInput, Payment, Plan, PlanInput } from "@/lib/marcas/finance/types";
 import { firstDay, monthOf } from "@/lib/marcas/months";
+import { fetchAnswers } from "@/lib/marcas/questions/api";
+import { withWaivedInvoices } from "@/lib/marcas/questions/rules";
 
 /**
  * Everything the finance pages show, and every change they make. A change
@@ -21,7 +23,9 @@ export function useFinance() {
 
   const reload = useCallback(async () => {
     try {
-      setData(await api.fetchFinance(createClient()));
+      const db = createClient();
+      const [finance, answers] = await Promise.all([api.fetchFinance(db), fetchAnswers(db)]);
+      setData(withWaivedInvoices(finance, answers));
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -97,4 +101,14 @@ export async function fetchTodayRate(): Promise<number | null> {
   } catch {
     return null;
   }
+}
+
+/**
+ * Pesos to write down as collected; null = no dollar to convert with. A
+ * month without a dollar of its own uses today's: it is closer to what
+ * came in than last month's.
+ */
+export async function amountToCollect(row: ChargeRow): Promise<number | null> {
+  const rate = row.estimated ? await fetchTodayRate() : null;
+  return (rate === null ? null : toArs(row.plan.amount, row.plan.currency, rate)) ?? row.expected;
 }
