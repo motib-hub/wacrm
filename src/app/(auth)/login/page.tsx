@@ -15,7 +15,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { MessageSquare, UsersRound } from "lucide-react";
+import { UsersRound } from "lucide-react";
+// Fork seam (Motib HUB): greeting, texts and password toggle of the hub.
+import { PasswordInput } from "@/components/hub/auth/password-input";
 
 // `useSearchParams` opts the component out of static prerendering
 // unless it sits under a Suspense boundary. We split the form into
@@ -37,6 +39,7 @@ function LoginPageInner() {
   // page to accept rather than to /dashboard.
   const inviteToken = searchParams.get("invite");
   const t = useTranslations("LoginPage");
+  const tHub = useTranslations("Hub.auth");
   // Set by /auth/callback when an emailed link (confirmation, password
   // reset) could not be turned into a session — see src/lib/auth/callback.ts.
   const linkError = searchParams.get("error");
@@ -64,7 +67,7 @@ function LoginPageInner() {
     });
 
     if (error) {
-      setError(error.message);
+      setError(error.code === "invalid_credentials" ? tHub("badCredentials") : error.message);
       setLoading(false);
       return;
     }
@@ -87,21 +90,19 @@ function LoginPageInner() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <Card className="w-full max-w-md border-border bg-card">
         <CardHeader className="items-center text-center">
-          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-            {inviteToken ? (
-              <UsersRound className="h-6 w-6 text-primary" />
-            ) : (
-              <MessageSquare className="h-6 w-6 text-primary" />
-            )}
-          </div>
-          <CardTitle className="text-xl text-foreground">
-            {inviteToken ? t('titleAccept') : t('titleWelcome')}
-          </CardTitle>
-          <CardDescription className="text-muted-foreground">
-            {inviteToken
-              ? t('descAccept')
-              : t('descWelcome')}
-          </CardDescription>
+          {inviteToken ? (
+            <>
+              <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+                <UsersRound className="h-6 w-6 text-primary" />
+              </div>
+              <CardTitle className="text-xl text-foreground">{t("titleAccept")}</CardTitle>
+              <CardDescription className="text-muted-foreground">{t("descAccept")}</CardDescription>
+            </>
+          ) : (
+            <CardTitle className="text-xl text-foreground">
+              {tHub.rich("greeting", { lead: (chunks) => <span className="auth-lead">{chunks}</span> })}
+            </CardTitle>
+          )}
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="flex flex-col gap-4">
@@ -123,7 +124,8 @@ function LoginPageInner() {
               <Input
                 id="email"
                 type="email"
-                placeholder={t('emailPlaceholder')}
+                autoComplete="email"
+                placeholder={tHub("emailPlaceholder")}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -135,22 +137,15 @@ function LoginPageInner() {
               <Label htmlFor="password" className="text-muted-foreground">
                 {t('passwordLabel')}
               </Label>
-              <Input
+              <PasswordInput
                 id="password"
-                type="password"
-                placeholder={t('passwordPlaceholder')}
+                autoComplete="current-password"
+                placeholder={tHub("passwordPlaceholder")}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 className="border-border bg-muted text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/20"
               />
-              {/* Below the input so Tab goes email -> password -> link. */}
-              <Link
-                href="/forgot-password"
-                className="self-end text-sm text-primary hover:text-primary/80"
-              >
-                {t('forgotPassword')}
-              </Link>
             </div>
 
             <Button
@@ -158,12 +153,14 @@ function LoginPageInner() {
               disabled={loading}
               className="mt-2 h-10 w-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
             >
-              {loading ? t('signingIn') : t('signIn')}
+              {loading ? tHub("entering") : tHub("enter")}
             </Button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-muted-foreground">
-            {t('noAccount')}{" "}
+          <div className="mt-5 flex justify-between gap-4 text-sm">
+            <Link href="/forgot-password" className="text-primary hover:text-primary/80">
+              {tHub("forgot")}
+            </Link>
             <Link
               href={
                 inviteToken
@@ -174,7 +171,7 @@ function LoginPageInner() {
             >
               {t('createAccount')}
             </Link>
-          </p>
+          </div>
         </CardContent>
       </Card>
     </div>

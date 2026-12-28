@@ -27,6 +27,7 @@
 
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { AuthShell } from '@/components/hub/auth/auth-shell';
 
 export const metadata: Metadata = {
   referrer: 'no-referrer',
@@ -36,9 +37,6 @@ export const metadata: Metadata = {
 };
 
 export default function JoinLayout({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      {children}
-    </div>
-  );
+  // Fork seam (Motib HUB): same look as the other signed-out screens.
+  return <AuthShell>{children}</AuthShell>;
 }

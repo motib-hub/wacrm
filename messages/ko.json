@@ -3488,6 +3488,17 @@
     }
   },
   "Hub": {
+    "auth": {
+      "greeting": "<lead>다시 만나서 반가워요,</lead> 계속할까요?",
+      "emailPlaceholder": "name@company.com",
+      "passwordPlaceholder": "비밀번호",
+      "show": "표시",
+      "hide": "숨기기",
+      "enter": "로그인",
+      "entering": "로그인 중...",
+      "forgot": "비밀번호를 잊었어요",
+      "badCredentials": "이메일 또는 비밀번호가 일치하지 않습니다. 다시 시도해 주세요."
+    },
     "group": {
       "marcas": "브랜드",
       "crm": "CRM"
